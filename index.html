@@ -63,17 +63,26 @@
 
         .poetry-font {
             font-family: 'Amiri', serif;
-            line-height: 2.3;
         }
 
-        /* تنسيق الشطرين (الصدر والعجز) بأسلوب الديوان */
+        /* =====================================================================
+           ضبط وزنية الأبيات الشعرية (الصدر والعجز) على كافة الشاشات والمتصفحات
+           ===================================================================== */
+        .verses-wrapper {
+            width: 100%;
+            max-width: 840px;
+            margin: 0 auto;
+            font-size: var(--poem-font-size, clamp(0.88rem, 2.1vw, 1.55rem));
+        }
+
         .verse-row {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 0.25rem;
-            padding: 0.7rem 1.25rem;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: baseline;
+            column-gap: clamp(14px, 3vw, 44px);
+            padding: 0.55rem 1.75rem;
             border-radius: 0.85rem;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease;
             cursor: pointer;
             position: relative;
         }
@@ -86,33 +95,72 @@
             background-color: rgba(181, 142, 88, 0.15);
         }
 
-        /* على الشاشات المتوسطة والكبيرة: عمودان متقابلان ومتساويان */
-        @media (min-width: 768px) {
+        /* الضبط المطلق بالكلمات (Flexbox Space-Between) لضمان استقامة الحواف 100% في كل متصفح */
+        .shatr {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            width: 100%;
+            min-width: 0;
+            line-height: 2.15;
+            gap: 0.18em;
+        }
+
+        .shatr.single-word {
+            justify-content: center;
+        }
+
+        .shatr-word {
+            display: inline-block;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .verse-separator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 2.15;
+            color: rgba(181, 142, 88, 0.65);
+            font-size: 0.72em;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .verse-num-badge {
+            position: absolute;
+            right: 0.35rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: rgba(181, 142, 88, 0.8);
+            user-select: none;
+        }
+
+        /* التجاوب للآيباد والشاشات المتوسطة */
+        @media (max-width: 900px) {
+            .verses-wrapper {
+                max-width: 100%;
+            }
             .verse-row {
-                grid-template-columns: 1fr 2.75rem 1fr;
-                align-items: center;
-                gap: 0;
-            }
-            .sadr {
-                text-align: left;
-                padding-left: 0.75rem;
-            }
-            .ajuz {
-                text-align: right;
-                padding-right: 0.75rem;
+                padding: 0.45rem 1.35rem;
             }
         }
 
-        /* على الجوال: الصدر يمين والعجز تحته بمسافة بادئة */
-        @media (max-width: 767px) {
-            .sadr {
-                text-align: right;
+        /* التجاوب للجوال مع الحفاظ على عمودين متوازيين وموزونين */
+        @media (max-width: 599px) {
+            .verse-row {
+                padding: 0.35rem 0.5rem;
             }
-            .ajuz {
-                text-align: left;
-                padding-right: 1.5rem;
+            .shatr {
+                gap: 0.12em;
             }
             .verse-separator {
+                font-size: 0.65em;
+            }
+            .verse-num-badge {
                 display: none;
             }
         }
@@ -150,77 +198,17 @@
 <body class="bg-sand-light text-ink dark:bg-night-bg dark:text-night-ink font-sans antialiased selection:bg-gold/30">
 
     <!-- ===================================================================== -->
-    <!-- 1. بوابة الدخول الخاصة (Private Lock Gate)                            -->
+    <!-- التطبيق الرئيسي للديوان (يفتح مباشرة على الصفحة الرئيسية)             -->
     <!-- ===================================================================== -->
-    <div id="login-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-sand-light to-sand-deep dark:from-night-bg dark:to-olive-dark heritage-pattern transition-opacity duration-500">
-        <div class="w-full max-w-md bg-sand-card dark:bg-night-card border border-gold/40 dark:border-gold/30 rounded-3xl shadow-2xl p-8 sm:p-10 text-center relative overflow-hidden">
-            <!-- شريط علوي أخضر وذهبي -->
-            <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-l from-olive via-gold to-olive"></div>
-
-            <!-- أيقونة الريشة والمحبرة الذهبية -->
-            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-olive text-gold border border-gold/40 flex items-center justify-center shadow-md">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                </svg>
-            </div>
-
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-olive/10 dark:bg-gold/15 text-olive dark:text-gold-light text-xs font-medium mb-3">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span>بوابة الأعضاء الخاصة</span>
-            </div>
-
-            <h1 class="text-4xl font-bold mb-1 font-ruqaa text-olive dark:text-gold-light">ديوانُ الباكري</h1>
-            <p class="text-xs tracking-widest text-gold-dark dark:text-gold font-medium mb-5">─── قصائد أسرة الباكري ───</p>
-
-            <p class="text-sm text-ink-muted dark:text-night-muted mb-6 leading-relaxed">
-                منصةٌ خاصة تحفظ إرث أسرة الباكري الشعري وتوثّقه للأجيال.<br>
-                يرجى إدخال رمز الأسرة للمتابعة.
-            </p>
-
-            <!-- نموذج الدخول -->
-            <form id="login-form" class="space-y-4 text-right">
-                <div>
-                    <label for="access-code" class="block text-xs font-medium text-ink-muted dark:text-night-muted mb-1.5">رمز الدخول الخاص</label>
-                    <div class="relative">
-                        <input type="password" id="access-code" placeholder="أدخل الرمز (1447)" 
-                            class="w-full px-4 py-3 rounded-xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border focus:outline-none focus:ring-2 focus:ring-gold text-sm transition">
-                        <span class="absolute left-3.5 top-3.5 text-gold">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-                        </span>
-                    </div>
-                    <p id="login-error" class="hidden text-xs text-red-600 dark:text-red-400 mt-1.5">رمز الدخول غير صحيح. أدخل الرمز <span class="font-bold">1447</span> أو اختر الدخول التجريبي.</p>
-                </div>
-
-                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-olive hover:bg-olive-light text-sand-light font-medium text-sm transition shadow-md cursor-pointer border border-gold/30">
-                    دخول إلى الديوان
-                </button>
-            </form>
-
-            <div class="relative my-5">
-                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-sand-border dark:border-night-border"></div></div>
-                <div class="relative flex justify-center text-xs"><span class="px-3 bg-sand-card dark:bg-night-card text-ink-muted dark:text-night-muted">أو للمعاينة الفورية</span></div>
-            </div>
-
-            <button type="button" onclick="enterDiwan('عضو في الأسرة')" class="w-full py-2.5 px-4 rounded-xl border border-gold/50 hover:bg-gold/10 text-olive dark:text-gold-light text-sm font-medium transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>دخول تجريبي كعضو في الأسرة</span>
-                <span>←</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- 2. التطبيق الرئيسي للديوان (Main Application)                          -->
-    <!-- ===================================================================== -->
-    <div id="main-app" class="hidden min-h-screen flex flex-col">
+    <div id="main-app" class="min-h-screen flex flex-col">
         
         <!-- الشريط العلوي (Navigation Bar) -->
         <header class="sticky top-0 z-30 bg-sand-card/95 dark:bg-night-card/95 backdrop-blur-md border-b border-sand-border dark:border-night-border shadow-2xs">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 py-2.5 flex items-center justify-between gap-3">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
                 
                 <!-- الشعار والريشة الذهبية -->
                 <div onclick="showHomeView()" class="flex items-center gap-2.5 cursor-pointer group shrink-0">
                     <div class="w-10 h-10 rounded-xl bg-olive text-gold border border-gold/40 flex items-center justify-center group-hover:scale-105 transition shadow-xs">
-                        <!-- أيقونة ريشة ذهبية -->
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8L2 22M17.5 15H9"/>
                         </svg>
@@ -236,45 +224,59 @@
                     <button onclick="showHomeView()" class="px-4 py-1.5 rounded-full bg-olive text-sand-light transition cursor-pointer">الرئيسية</button>
                     <button onclick="scrollToSection('poems-archive-section')" class="px-3.5 py-1.5 rounded-full text-ink dark:text-night-ink hover:bg-gold/15 transition cursor-pointer">القصائد</button>
                     <button onclick="scrollToSection('poets-section')" class="px-3.5 py-1.5 rounded-full text-ink dark:text-night-ink hover:bg-gold/15 transition cursor-pointer">الشعراء</button>
-                    <button onclick="scrollToSection('about-diwan-section')" class="px-3.5 py-1.5 rounded-full text-ink dark:text-night-ink hover:bg-gold/15 transition cursor-pointer">عن الديوان</button>
                 </nav>
 
-                <!-- شريط البحث الفوري -->
-                <div class="hidden md:flex flex-1 max-w-xs">
+                <!-- شريط البحث الفوري الذكي -->
+                <div class="hidden md:flex flex-1 max-w-sm relative">
                     <div class="relative w-full">
-                        <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="ابحث في الديوان..." 
-                            class="w-full pl-9 pr-4 py-1.5 rounded-full bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold transition">
-                        <svg class="w-4 h-4 text-ink-muted dark:text-night-muted absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="text" id="search-input" 
+                            oninput="handleSearch(this.value)" 
+                            onfocus="handleSearch(this.value)"
+                            onkeydown="if(event.key === 'Enter') executeSearchNavigation()"
+                            placeholder="ابحث عن قصيدة، شاعر، أو بيت شعر..." 
+                            autocomplete="off"
+                            class="w-full pl-14 pr-4 py-1.5 rounded-full bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold transition">
+                        <button id="clear-search-btn" onclick="clearSearch()" title="مسح البحث" class="hidden absolute left-8 top-2 text-ink-muted hover:text-ink dark:text-night-muted cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                        <button onclick="executeSearchNavigation()" title="بحث" class="absolute left-3 top-2 text-ink-muted dark:text-night-muted hover:text-gold-dark cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- قائمة نتائج البحث الفورية المنسدلة -->
+                    <div id="search-dropdown" class="hidden absolute top-full mt-2 inset-x-0 bg-sand-card dark:bg-night-card border border-gold/40 rounded-2xl shadow-xl overflow-hidden z-40 max-h-80 overflow-y-auto">
+                        <!-- تُملأ نتائج البحث الفورية هنا -->
                     </div>
                 </div>
 
-                <!-- أزرار التحكم -->
+                <!-- زر الوضع الليلي -->
                 <div class="flex items-center gap-2">
-                    <button onclick="openAddPoemModal()" class="px-3.5 py-2 rounded-full bg-olive hover:bg-olive-light text-sand-light border border-gold/30 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shadow-xs">
-                        <svg class="w-3.5 h-3.5 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        <span class="hidden sm:inline">إضافة قصيدة</span>
-                    </button>
-
-                    <!-- زر الوضع الليلي -->
                     <button onclick="toggleDarkMode()" title="تبديل المظهر الليلي والنهاري" class="p-2 rounded-full border border-sand-border dark:border-night-border hover:bg-gold/10 text-ink-muted dark:text-night-muted transition cursor-pointer">
                         <svg id="sun-icon" class="hidden w-4 h-4 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                         <svg id="moon-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-                    </button>
-
-                    <!-- زر قفل الديوان -->
-                    <button onclick="lockDiwan()" title="قفل الديوان" class="p-2 rounded-full border border-sand-border dark:border-night-border hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950/40 dark:hover:text-red-400 text-ink-muted dark:text-night-muted transition cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                     </button>
                 </div>
             </div>
 
             <!-- شريط بحث للجوال -->
-            <div class="md:hidden px-4 pb-2.5">
+            <div class="md:hidden px-4 pb-2.5 relative">
                 <div class="relative w-full">
-                    <input type="text" id="mobile-search-input" oninput="handleSearch(this.value)" placeholder="ابحث في القصائد أو الأبيات..." 
-                        class="w-full pl-9 pr-4 py-1.5 rounded-full bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none">
-                    <svg class="w-4 h-4 text-ink-muted dark:text-night-muted absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input type="text" id="mobile-search-input" 
+                        oninput="handleSearch(this.value)" 
+                        onfocus="handleSearch(this.value)"
+                        onkeydown="if(event.key === 'Enter') executeSearchNavigation()"
+                        placeholder="ابحث في القصائد أو الشعراء أو الأبيات..." 
+                        autocomplete="off"
+                        class="w-full pl-14 pr-4 py-1.5 rounded-full bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold">
+                    <button id="mobile-clear-search-btn" onclick="clearSearch()" class="hidden absolute left-8 top-2 text-ink-muted dark:text-night-muted">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                    <button onclick="executeSearchNavigation()" class="absolute left-3 top-2 text-ink-muted dark:text-night-muted">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </button>
                 </div>
+                <div id="mobile-search-dropdown" class="hidden absolute top-full mt-1 inset-x-4 bg-sand-card dark:bg-night-card border border-gold/40 rounded-2xl shadow-xl overflow-hidden z-40 max-h-72 overflow-y-auto"></div>
             </div>
         </header>
 
@@ -286,7 +288,7 @@
             <!-- ============================================================= -->
             <div id="home-view">
                 
-                <!-- 1. القسم الافتتاحي الصافي (بدون صور فوتوغرافية) + الفاصل المنحني -->
+                <!-- 1. القسم الافتتاحي الصافي + الفاصل المنحني -->
                 <section class="relative bg-gradient-to-b from-sand-light via-sand-light to-sand-deep dark:from-night-bg dark:to-olive-dark heritage-pattern pt-10 pb-20 sm:pt-14 sm:pb-24 overflow-hidden">
                     <!-- تكوين خطي زخرفي شفاف في الخلفية -->
                     <div class="pointer-events-none select-none absolute -left-8 top-4 font-ruqaa text-[120px] sm:text-[180px] text-gold/10 dark:text-gold/5 leading-none">
@@ -300,10 +302,6 @@
                                 
                                 <!-- يميناً: عنوان الديوان بخط عارف رقعة -->
                                 <div class="space-y-3">
-                                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-olive/10 dark:bg-gold/15 text-olive dark:text-gold-light text-xs font-medium">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
-                                        <span>أرشيف خاص • <span id="member-badge">عضو في الأسرة</span></span>
-                                    </div>
                                     <h2 class="text-5xl sm:text-6xl font-bold font-ruqaa text-olive dark:text-gold-light leading-tight">
                                         ديوانُ الباكري
                                     </h2>
@@ -313,7 +311,7 @@
                                     </svg>
                                 </div>
 
-                                <!-- يساراً: العبارة الشعرية المؤطرة بخطين ذهبيين -->
+                                <!-- يساراً: البيت الشعري المعتمد المؤطر بخطين ذهبيين -->
                                 <div class="max-w-md text-center space-y-3">
                                     <div class="flex items-center justify-center gap-2 text-gold">
                                         <span class="h-px w-16 bg-gold/60"></span>
@@ -321,8 +319,8 @@
                                         <span class="h-px w-16 bg-gold/60"></span>
                                     </div>
                                     <p class="poetry-font text-xl sm:text-2xl font-bold text-ink dark:text-night-ink leading-relaxed">
-                                        الشعر إرثٌ .. وديوانُ الباكري مجمعهُ<br>
-                                        لأجيالٍ تحفظهُ وتستلهمُ به.
+                                        شاعر من مشايخ أولياء كل رابح<br>
+                                        باكري من صميم أنصار طه الفوالح
                                     </p>
                                     <div class="flex items-center justify-center gap-2 text-gold">
                                         <span class="h-px w-16 bg-gold/60"></span>
@@ -347,7 +345,7 @@
                 <!-- حاوية أقسام الصفحة الرئيسية -->
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
 
-                    <!-- 2. قسم أبرز الشعراء (الشعراء الثلاثة الفعليون + بطاقة جميع الشعراء) -->
+                    <!-- 2. قسم أبرز الشعراء (الشعراء الثلاثة المعتمدون فقط) -->
                     <section id="poets-section" class="space-y-6">
                         <div class="text-center space-y-2">
                             <h3 class="text-3xl font-bold font-ruqaa text-olive dark:text-gold-light">أبرزُ الشعراء</h3>
@@ -358,16 +356,14 @@
                             </div>
                         </div>
 
-                        <div id="poets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <!-- تُملأ البطاقات ديناميكياً للشعراء الثلاثة + البطاقة الرابعة الخضراء -->
+                        <div id="poets-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <!-- تُملأ البطاقات ديناميكياً للشعراء الثلاثة فقط -->
                         </div>
                     </section>
 
-                    <!-- 3. القسم السفلي المزدوج: أحدث القصائد + عن الديوان -->
-                    <section id="about-diwan-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                        
-                        <!-- يميناً (7 أعمدة): أحدث القصائد -->
-                        <div class="lg:col-span-7 bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-2xs">
+                    <!-- 3. قسم أحدث القصائد (بعرض الصفحة بالكامل) -->
+                    <section id="latest-poems-section">
+                        <div class="bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border rounded-3xl p-6 sm:p-7 shadow-2xs">
                             <div class="flex items-center justify-between border-b border-sand-border/70 dark:border-night-border pb-3 mb-4">
                                 <div class="flex items-center gap-2">
                                     <span class="w-1.5 h-5 rounded-full bg-gold"></span>
@@ -378,48 +374,11 @@
                                 </button>
                             </div>
 
-                            <!-- بطاقة أحدث قصيدة (قصيدة العلامة الشيخ أحمد بن باكر الباكري) -->
-                            <div id="latest-poem-highlight" class="flex-1 flex flex-col justify-center">
+                            <!-- بطاقة أحدث قصيدة -->
+                            <div id="latest-poem-highlight">
                                 <!-- تُملأ تلقائياً بأحدث قصيدة -->
                             </div>
                         </div>
-
-                        <!-- يساراً (5 أعمدة): بطاقة عن الديوان الخضراء الزيتونية -->
-                        <div class="lg:col-span-5 bg-olive olive-pattern text-sand-light rounded-3xl p-7 sm:p-8 flex flex-col justify-between relative overflow-hidden border border-gold/30 shadow-md">
-                            <!-- زخرفة ريشة ومحبرة ذهبية في الخلفية -->
-                            <div class="pointer-events-none select-none absolute -bottom-6 -left-6 text-gold/15">
-                                <svg class="w-40 h-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8L2 22M17.5 15H9"/>
-                                </svg>
-                            </div>
-
-                            <div class="relative z-10 text-center space-y-4 my-auto">
-                                <div class="w-12 h-12 mx-auto rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-light">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                    </svg>
-                                </div>
-
-                                <h3 class="text-2xl font-bold font-ruqaa text-gold-light">عن الديوان</h3>
-
-                                <div class="flex items-center justify-center gap-2 text-gold/70">
-                                    <span class="h-px w-12 bg-gold/50"></span>
-                                    <span class="text-[10px]">❖</span>
-                                    <span class="h-px w-12 bg-gold/50"></span>
-                                </div>
-
-                                <p class="text-sm sm:text-base text-sand-light/90 leading-relaxed">
-                                    «ديوان الباكري هو منصة تجمع قصائد أسرة الباكري، ويهدف إلى حفظ إرثها الشعري وتوثيقه للأجيال القادمة»
-                                </p>
-
-                                <div class="pt-2">
-                                    <button onclick="openAddPoemModal()" class="px-5 py-2 rounded-full border border-gold/60 hover:bg-gold hover:text-olive-dark text-gold-light text-xs font-medium transition cursor-pointer">
-                                        المساهمة بإضافة قصيدة ←
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
                     </section>
 
                     <!-- 4. أرشيف قصائد الديوان الكامل والفلاتر -->
@@ -442,6 +401,12 @@
                         <!-- فلاتر الأغراض -->
                         <div id="genre-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                             <!-- تُملأ ديناميكياً -->
+                        </div>
+
+                        <!-- شريط تنبيه نتائج البحث النشط -->
+                        <div id="active-search-banner" class="hidden items-center justify-between px-4 py-2.5 rounded-2xl bg-gold/15 border border-gold/40 text-xs">
+                            <span>نتائج البحث عن: <strong id="active-search-term" class="text-olive dark:text-gold-light"></strong></span>
+                            <button onclick="clearSearch()" class="font-bold text-olive dark:text-gold-light hover:underline cursor-pointer">إلغاء البحث ✕</button>
                         </div>
 
                         <!-- قائمة القصائد -->
@@ -533,9 +498,11 @@
                         </button>
                     </div>
 
-                    <!-- متن القصيدة (الصدر والعجز) -->
-                    <div id="verses-container" class="p-4 sm:p-10 space-y-1 poetry-font" style="font-size: 24px;">
-                        <!-- الأبيات تُحقن هنا -->
+                    <!-- متن القصيدة (الصدر والعجز بوزنية متساوية من الحافة للحافة) -->
+                    <div class="py-6 px-2 sm:py-10 sm:px-6 poetry-font">
+                        <div id="verses-container" class="verses-wrapper space-y-1">
+                            <!-- الأبيات تُحقن هنا -->
+                        </div>
                     </div>
 
                     <!-- تذييل القصيدة -->
@@ -550,16 +517,11 @@
 
         <!-- التذييل السفلي الهندسي (Footer) -->
         <footer class="bg-olive olive-pattern text-sand-light border-t-2 border-gold/50 py-6 mt-12">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-                <div class="flex items-center gap-2 text-gold-light">
-                    <span class="font-ruqaa text-lg">ديوانُ الباكري</span>
-                    <span>•</span>
-                    <span class="text-sand-light/85">قصائد تتوارثها الأجيال</span>
-                </div>
-                <div class="flex items-center gap-3 text-gold/70">
-                    <span class="h-px w-12 bg-gold/40 hidden sm:inline-block"></span>
-                    <span class="text-sand-light/75">نسخة خاصة بأفراد أسرة الباكري</span>
-                    <span class="h-px w-12 bg-gold/40 hidden sm:inline-block"></span>
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-center text-xs">
+                <div class="flex items-center gap-3 text-gold-light">
+                    <span class="h-px w-12 bg-gold/50"></span>
+                    <span class="font-ruqaa text-xl">ديوانُ الباكري</span>
+                    <span class="h-px w-12 bg-gold/50"></span>
                 </div>
             </div>
         </footer>
@@ -596,70 +558,6 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- 4. نافذة إضافة قصيدة جديدة (Add Poem Modal)                           -->
-    <!-- ===================================================================== -->
-    <div id="add-poem-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
-        <div class="w-full max-w-xl bg-sand-card dark:bg-night-card border border-gold/40 rounded-3xl p-6 shadow-2xl space-y-4 my-8">
-            <div class="flex items-center justify-between border-b border-sand-border dark:border-night-border pb-3">
-                <h3 class="text-xl font-bold font-ruqaa text-olive dark:text-gold-light">إضافة قصيدة جديدة للديوان</h3>
-                <button onclick="closeAddPoemModal()" class="p-1.5 rounded-full hover:bg-gold/10 text-ink-muted cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <form id="add-poem-form" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium mb-1">عنوان القصيدة *</label>
-                        <input type="text" id="new-title" required placeholder="مثال: وصية في طلب العلم" class="w-full px-3.5 py-2 rounded-xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium mb-1">الشاعر *</label>
-                        <select id="new-poet" class="w-full px-3.5 py-2 rounded-xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold">
-                            <!-- تُملأ من قائمة الشعراء الثلاثة -->
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium mb-1">النوع</label>
-                        <select id="new-type" class="w-full px-3.5 py-2 rounded-xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold">
-                            <option value="نبطي">نبطي</option>
-                            <option value="فصيح">فصيح</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium mb-1">الغرض الشعري</label>
-                        <select id="new-genre" class="w-full px-3.5 py-2 rounded-xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold">
-                            <option value="حكمة ووصايا">حكمة ووصايا</option>
-                            <option value="فخر ومدح">فخر ومدح</option>
-                            <option value="مناسبات الأسرة">مناسبات الأسرة</option>
-                            <option value="رثاء">رثاء</option>
-                            <option value="زهد ومناجاة">زهد ومناجاة</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium mb-1">نبذة أو مناسبة القصيدة (اختياري)</label>
-                    <input type="text" id="new-occasion" placeholder="أدخل مناسبة القصيدة أو سياقها..." class="w-full px-3.5 py-2 rounded-xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium mb-1">الأبيات (افصل بين الصدر والعجز بعلامة = أو ***، وكل بيت في سطر) *</label>
-                    <textarea id="new-verses" rows="5" required placeholder="الشطر الأول (الصدر) = الشطر الثاني (العجز)" class="w-full px-3.5 py-2.5 rounded-xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm poetry-font focus:outline-none focus:border-gold leading-relaxed"></textarea>
-                </div>
-
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAddPoemModal()" class="px-4 py-2 rounded-xl border border-sand-border dark:border-night-border text-sm cursor-pointer">إلغاء</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-olive hover:bg-olive-light text-sand-light text-sm font-medium cursor-pointer">حفظ وعرض القصيدة</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- إشعار Toast -->
     <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-olive text-sand-light border border-gold/40 px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2">
         <svg class="w-4 h-4 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -677,7 +575,7 @@
                 honorific: 'العلامة الشيخ',
                 shortName: 'أحمد بن باكر الباكري',
                 fullName: 'العلامة الشيخ أحمد بن باكر الباكري',
-                bio: '' // سيتم إضافة النبذة التعريفية لاحقاً
+                bio: ''
             },
             {
                 id: 'atiq',
@@ -696,7 +594,7 @@
         ];
 
         // 2. القصائد الفعلية المُدرجة
-        let poemsData = [
+        const poemsData = [
             {
                 id: 1,
                 title: 'وصيةٌ في العلم وإكرام الضيف',
@@ -739,41 +637,21 @@
             selectedGenre: 'الكل',
             searchQuery: '',
             currentPoem: null,
-            fontSize: 24,
+            fontScaleOffset: 0, // إزاحة الحجم بالبكسل عند التكبير أو التصغير اليدوي
             numberingMode: 'every5', // 'every5' | 'all' | 'none'
             selectedVerseForCard: null
         };
 
-        // =====================================================================
-        // بوابة الدخول والتحكم بالمظهر
-        // =====================================================================
-        document.getElementById('login-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const code = document.getElementById('access-code').value.trim();
-            if (code === '1447') {
-                enterDiwan('فرد من أسرة الباكري');
-            } else {
-                document.getElementById('login-error').classList.remove('hidden');
-            }
-        });
-
-        function enterDiwan(memberLabel) {
-            document.getElementById('member-badge').textContent = memberLabel;
-            const gate = document.getElementById('login-gate');
-            gate.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => {
-                gate.classList.add('hidden');
-                document.getElementById('main-app').classList.remove('hidden');
-                initApp();
-            }, 300);
-        }
-
-        function lockDiwan() {
-            const gate = document.getElementById('login-gate');
-            document.getElementById('main-app').classList.add('hidden');
-            gate.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
-            document.getElementById('access-code').value = '';
-            document.getElementById('login-error').classList.add('hidden');
+        // دالة إزالة التشكيل وتوحيد الألف والهمزات لتسهيل البحث العربي
+        function normalizeArabic(text) {
+            if (!text) return '';
+            return text
+                .replace(/[\u064B-\u065F\u0670]/g, '') // إزالة الحركات والتشكيل
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ة/g, 'ه')
+                .replace(/ى/g, 'ي')
+                .toLowerCase()
+                .trim();
         }
 
         function toggleDarkMode() {
@@ -799,12 +677,11 @@
             renderLatestPoemHighlight();
             renderGenreFilters();
             renderPoemsList();
-            populateAddPoemPoets();
         }
 
         function renderPoetsGrid() {
             const grid = document.getElementById('poets-grid');
-            const poetCards = poetsData.map(poet => {
+            grid.innerHTML = poetsData.map(poet => {
                 const count = poemsData.filter(p => p.poetId === poet.id).length;
                 const countText = count > 0 ? `${count} قصيدة` : 'قريباً';
                 return `
@@ -828,20 +705,6 @@
                     </div>
                 `;
             }).join('');
-
-            // البطاقة الرابعة الخضراء الزيتونية: جميع الشعراء
-            const allPoetsCard = `
-                <div onclick="scrollToSection('poems-archive-section')" 
-                    class="group p-5 rounded-3xl bg-olive hover:bg-olive-light olive-pattern text-sand-light border border-gold/40 transition cursor-pointer flex flex-col items-center justify-center text-center min-h-[115px] shadow-sm">
-                    <div class="w-10 h-10 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center text-gold-light mb-2 group-hover:scale-110 transition">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    </div>
-                    <span class="font-bold text-sm text-gold-light">جميع الشعراء ←</span>
-                    <span class="text-[11px] text-sand-light/75 mt-0.5">${poetsData.length} شعراء من الأسرة</span>
-                </div>
-            `;
-
-            grid.innerHTML = poetCards + allPoetsCard;
         }
 
         function renderLatestPoemHighlight() {
@@ -900,27 +763,44 @@
 
         function renderPoemsList() {
             const container = document.getElementById('poems-list');
-            document.getElementById('total-poems-badge').textContent = `${poemsData.length} قصيدة`;
+            const normQuery = normalizeArabic(state.searchQuery);
+
+            const activeBanner = document.getElementById('active-search-banner');
+            if (normQuery) {
+                activeBanner.classList.remove('hidden');
+                activeBanner.classList.add('flex');
+                document.getElementById('active-search-term').textContent = state.searchQuery;
+            } else {
+                activeBanner.classList.add('hidden');
+                activeBanner.classList.remove('flex');
+            }
 
             const filtered = poemsData.filter(poem => {
                 const matchType = state.selectedType === 'all' || poem.type === state.selectedType;
                 const matchGenre = state.selectedGenre === 'الكل' || poem.genre === state.selectedGenre;
                 
-                const q = state.searchQuery.toLowerCase();
                 const poetObj = poetsData.find(p => p.id === poem.poetId);
-                const versesText = poem.verses.flat().join(' ');
-                const matchSearch = !q || 
-                    poem.title.includes(q) || 
-                    (poetObj && poetObj.fullName.includes(q)) || 
-                    versesText.includes(q);
+                const normTitle = normalizeArabic(poem.title);
+                const normPoet = poetObj ? normalizeArabic(poetObj.fullName) : '';
+                const normVerses = normalizeArabic(poem.verses.flat().join(' '));
+                const normOccasion = normalizeArabic(poem.occasion || '');
+
+                const matchSearch = !normQuery || 
+                    normTitle.includes(normQuery) || 
+                    normPoet.includes(normQuery) || 
+                    normVerses.includes(normQuery) ||
+                    normOccasion.includes(normQuery);
 
                 return matchType && matchGenre && matchSearch;
             });
 
+            document.getElementById('total-poems-badge').textContent = `${filtered.length} قصيدة`;
+
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="col-span-full py-12 text-center bg-sand-card dark:bg-night-card rounded-3xl border border-sand-border dark:border-night-border">
-                        <p class="text-ink-muted dark:text-night-muted text-sm">لا توجد قصائد مطابقة لخيارات البحث الحالية.</p>
+                    <div class="col-span-full py-12 text-center bg-sand-card dark:bg-night-card rounded-3xl border border-sand-border dark:border-night-border space-y-2">
+                        <p class="text-ink-muted dark:text-night-muted text-sm">لا توجد نتائج مطابقة لعبارة البحث «${state.searchQuery}».</p>
+                        <button onclick="clearSearch()" class="px-4 py-1.5 rounded-full bg-olive text-sand-light text-xs font-medium cursor-pointer">عرض جميع القصائد</button>
                     </div>
                 `;
                 return;
@@ -928,7 +808,17 @@
 
             container.innerHTML = filtered.map(poem => {
                 const poet = poetsData.find(p => p.id === poem.poetId);
-                const firstVerse = poem.verses[0];
+                
+                let matchedVerse = poem.verses[0];
+                let isMatchedSnippet = false;
+                if (normQuery) {
+                    const found = poem.verses.find(v => normalizeArabic(v.join(' ')).includes(normQuery));
+                    if (found) {
+                        matchedVerse = found;
+                        isMatchedSnippet = true;
+                    }
+                }
+
                 return `
                     <div onclick="openPoemReader(${poem.id})" 
                         class="group p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex flex-col justify-between shadow-2xs">
@@ -945,10 +835,11 @@
                                 ${poem.title}
                             </h4>
 
-                            <!-- مطلع القصيدة -->
+                            <!-- مطلع القصيدة أو البيت المطابق للبحث -->
                             <div class="p-3.5 rounded-2xl bg-sand-light/80 dark:bg-night-bg/80 border border-sand-border/70 dark:border-night-border poetry-font text-base text-ink-muted dark:text-night-muted">
-                                <p class="truncate">${firstVerse[0]}</p>
-                                <p class="truncate text-left">${firstVerse[1]}</p>
+                                ${isMatchedSnippet ? '<span class="block font-sans text-[11px] text-gold-dark dark:text-gold mb-1">بيت مطابق للبحث:</span>' : ''}
+                                <p class="truncate">${matchedVerse[0]}</p>
+                                <p class="truncate text-left">${matchedVerse[1]}</p>
                             </div>
                         </div>
 
@@ -978,16 +869,123 @@
             renderPoemsList();
         }
 
+        // =====================================================================
+        // نظام البحث الذكي الفوري والقائمة المنسدلة
+        // =====================================================================
         function handleSearch(val) {
             state.searchQuery = val.trim();
             document.getElementById('search-input').value = val;
             document.getElementById('mobile-search-input').value = val;
-            
-            if (document.getElementById('home-view').classList.contains('hidden')) {
-                showHomeView();
+
+            const hasText = val.trim().length > 0;
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !hasText);
+            document.getElementById('mobile-clear-search-btn').classList.toggle('hidden', !hasText);
+
+            renderSearchDropdown(val.trim());
+
+            if (!document.getElementById('home-view').classList.contains('hidden')) {
+                renderPoemsList();
             }
+        }
+
+        function renderSearchDropdown(rawQuery) {
+            const desktopDrop = document.getElementById('search-dropdown');
+            const mobileDrop = document.getElementById('mobile-search-dropdown');
+            const normQuery = normalizeArabic(rawQuery);
+
+            if (!normQuery) {
+                desktopDrop.classList.add('hidden');
+                mobileDrop.classList.add('hidden');
+                return;
+            }
+
+            const matchedPoets = poetsData.filter(p => normalizeArabic(p.fullName).includes(normQuery));
+            const matchedPoems = poemsData.filter(poem => {
+                const poetObj = poetsData.find(p => p.id === poem.poetId);
+                return normalizeArabic(poem.title).includes(normQuery) ||
+                       (poetObj && normalizeArabic(poetObj.fullName).includes(normQuery)) ||
+                       normalizeArabic(poem.verses.flat().join(' ')).includes(normQuery);
+            });
+
+            let html = '';
+
+            if (matchedPoets.length === 0 && matchedPoems.length === 0) {
+                html = `<div class="p-4 text-center text-xs text-ink-muted dark:text-night-muted">لا توجد نتائج مطابقة لـ «${rawQuery}»</div>`;
+            } else {
+                if (matchedPoets.length > 0) {
+                    html += `<div class="px-3.5 py-2 bg-sand-light/70 dark:bg-night-bg/70 text-[11px] font-bold text-gold-dark dark:text-gold">الشعراء</div>`;
+                    html += matchedPoets.map(poet => `
+                        <button onclick="selectSearchPoet('${poet.id}')" class="w-full text-right px-4 py-2.5 hover:bg-gold/15 transition flex items-center justify-between border-b border-sand-border/50 dark:border-night-border cursor-pointer">
+                            <span class="text-sm font-bold text-ink dark:text-night-ink">${poet.fullName}</span>
+                            <span class="text-[11px] text-olive dark:text-gold-light">ملف الشاعر ←</span>
+                        </button>
+                    `).join('');
+                }
+
+                if (matchedPoems.length > 0) {
+                    html += `<div class="px-3.5 py-2 bg-sand-light/70 dark:bg-night-bg/70 text-[11px] font-bold text-gold-dark dark:text-gold">القصائد والأبيات</div>`;
+                    html += matchedPoems.map(poem => {
+                        const poet = poetsData.find(p => p.id === poem.poetId);
+                        const matchingVerse = poem.verses.find(v => normalizeArabic(v.join(' ')).includes(normQuery));
+                        return `
+                            <button onclick="selectSearchPoem(${poem.id})" class="w-full text-right px-4 py-2.5 hover:bg-gold/15 transition block border-b border-sand-border/50 dark:border-night-border cursor-pointer">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-bold font-poetry text-ink dark:text-night-ink">${poem.title}</span>
+                                    <span class="text-[11px] text-gold-dark dark:text-gold">${poet ? poet.shortName : ''}</span>
+                                </div>
+                                ${matchingVerse ? `<p class="text-xs poetry-font text-ink-muted dark:text-night-muted truncate mt-0.5">« ${matchingVerse[0]} .. ${matchingVerse[1]} »</p>` : ''}
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+
+            desktopDrop.innerHTML = html;
+            mobileDrop.innerHTML = html;
+            desktopDrop.classList.remove('hidden');
+            mobileDrop.classList.remove('hidden');
+        }
+
+        function selectSearchPoet(poetId) {
+            hideSearchDropdowns();
+            openPoetProfile(poetId);
+        }
+
+        function selectSearchPoem(poemId) {
+            hideSearchDropdowns();
+            openPoemReader(poemId);
+        }
+
+        function executeSearchNavigation() {
+            hideSearchDropdowns();
+            showHomeView();
+            setTimeout(() => {
+                const el = document.getElementById('poems-archive-section');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 80);
+        }
+
+        function clearSearch() {
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('mobile-search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            document.getElementById('mobile-clear-search-btn').classList.add('hidden');
+            hideSearchDropdowns();
             renderPoemsList();
         }
+
+        function hideSearchDropdowns() {
+            document.getElementById('search-dropdown').classList.add('hidden');
+            document.getElementById('mobile-search-dropdown').classList.add('hidden');
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#search-input') && !e.target.closest('#search-dropdown') &&
+                !e.target.closest('#mobile-search-input') && !e.target.closest('#mobile-search-dropdown')) {
+                hideSearchDropdowns();
+            }
+        });
 
         // =====================================================================
         // التنقل بين الصفحات
@@ -1031,11 +1029,8 @@
             const listEl = document.getElementById('poet-poems-list');
             if (poetPoems.length === 0) {
                 listEl.innerHTML = `
-                    <div class="col-span-full py-12 px-6 text-center bg-sand-card dark:bg-night-card rounded-3xl border border-sand-border dark:border-night-border space-y-3">
+                    <div class="col-span-full py-12 px-6 text-center bg-sand-card dark:bg-night-card rounded-3xl border border-sand-border dark:border-night-border">
                         <p class="text-sm text-ink-muted dark:text-night-muted">لم تُضف قصائد لـ <strong>${poet.fullName}</strong> بعد.</p>
-                        <button onclick="openAddPoemModal('${poet.id}')" class="px-4 py-2 rounded-full bg-olive text-sand-light text-xs font-medium cursor-pointer">
-                            + إضافة أول قصيدة للشاعر
-                        </button>
                     </div>
                 `;
             } else {
@@ -1078,24 +1073,40 @@
                 occasionBox.classList.add('hidden');
             }
 
-            document.getElementById('reader-count').textContent = `عدد الأبيات: ${poem.verses.length} بيتاً`;
+            document.getElementById('reader-count').textContent = `عدد الأبيات: ${poem.verses.length}`;
             renderPoemVerses();
+        }
+
+        function formatHemistichWords(text) {
+            const words = text.trim().split(/\s+/).filter(Boolean);
+            const isSingle = words.length <= 1;
+            const inner = words.map(w => `<span class="shatr-word">${w}</span>`).join('');
+            return `<div class="shatr${isSingle ? ' single-word' : ''} text-ink dark:text-night-ink">${inner}</div>`;
         }
 
         function renderPoemVerses() {
             if (!state.currentPoem) return;
             const container = document.getElementById('verses-container');
-            container.style.fontSize = `${state.fontSize}px`;
+            
+            // تحديث متغير حجم الخط المتجاوب عند استخدام أزرار التكبير والتصغير اليدوية
+            if (state.fontScaleOffset !== 0) {
+                const minRem = (0.88 + state.fontScaleOffset * 0.03).toFixed(2);
+                const vwVal = (2.1 + state.fontScaleOffset * 0.12).toFixed(2);
+                const maxRem = (1.55 + state.fontScaleOffset * 0.08).toFixed(2);
+                container.style.setProperty('--poem-font-size', `clamp(${minRem}rem, ${vwVal}vw, ${maxRem}rem)`);
+            } else {
+                container.style.removeProperty('--poem-font-size');
+            }
 
             container.innerHTML = state.currentPoem.verses.map((verse, idx) => {
                 const verseNum = idx + 1;
                 const showNum = state.numberingMode === 'all' || (state.numberingMode === 'every5' && verseNum % 5 === 0);
                 return `
                     <div onclick="openVerseModal(${idx})" class="verse-row group">
-                        ${showNum ? `<span class="hidden md:block absolute right-3 text-xs font-sans font-bold text-gold/70 select-none">${verseNum}</span>` : ''}
-                        <div class="sadr text-ink dark:text-night-ink">${verse[0]}</div>
-                        <div class="verse-separator text-center text-gold/50 text-sm select-none">❖</div>
-                        <div class="ajuz text-ink dark:text-night-ink">${verse[1]}</div>
+                        ${showNum ? `<span class="verse-num-badge">${verseNum}</span>` : ''}
+                        ${formatHemistichWords(verse[0])}
+                        <span class="verse-separator">❖</span>
+                        ${formatHemistichWords(verse[1])}
                     </div>
                 `;
             }).join('');
@@ -1105,7 +1116,7 @@
         // أدوات القارئ والنسخ وبطاقة البيت
         // =====================================================================
         function changeFontSize(delta) {
-            state.fontSize = Math.min(36, Math.max(18, state.fontSize + delta));
+            state.fontScaleOffset = Math.min(8, Math.max(-4, state.fontScaleOffset + delta));
             renderPoemVerses();
         }
 
@@ -1178,70 +1189,6 @@
             closeVerseModal();
         }
 
-        // =====================================================================
-        // إضافة قصيدة جديدة
-        // =====================================================================
-        function populateAddPoemPoets() {
-            const select = document.getElementById('new-poet');
-            select.innerHTML = poetsData.map(p => `<option value="${p.id}">${p.fullName}</option>`).join('');
-        }
-
-        function openAddPoemModal(preselectedPoetId) {
-            if (preselectedPoetId) {
-                document.getElementById('new-poet').value = preselectedPoetId;
-            }
-            const modal = document.getElementById('add-poem-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAddPoemModal() {
-            const modal = document.getElementById('add-poem-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.getElementById('add-poem-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const title = document.getElementById('new-title').value.trim();
-            const poetId = document.getElementById('new-poet').value;
-            const type = document.getElementById('new-type').value;
-            const genre = document.getElementById('new-genre').value;
-            const occasion = document.getElementById('new-occasion').value.trim();
-            const rawVerses = document.getElementById('new-verses').value.trim();
-
-            const parsedVerses = rawVerses.split('\n')
-                .map(line => line.trim())
-                .filter(line => line.length > 0)
-                .map(line => {
-                    if (line.includes('=')) return line.split('=').map(s => s.trim());
-                    if (line.includes('***')) return line.split('***').map(s => s.trim());
-                    const words = line.split(' ');
-                    const mid = Math.ceil(words.length / 2);
-                    return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
-                });
-
-            if (parsedVerses.length === 0) return;
-
-            const newPoem = {
-                id: Date.now(),
-                title,
-                poetId,
-                type,
-                genre,
-                occasion,
-                verses: parsedVerses
-            };
-
-            poemsData.unshift(newPoem);
-            renderPoetsGrid();
-            renderLatestPoemHighlight();
-            closeAddPoemModal();
-            this.reset();
-            showToast('تمت إضافة القصيدة إلى الديوان بنجاح');
-            openPoemReader(newPoem.id);
-        });
-
         function showToast(msg) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-message').textContent = msg;
@@ -1250,6 +1197,9 @@
                 toast.classList.add('translate-y-20', 'opacity-0');
             }, 2800);
         }
+
+        // تشغيل التطبيق مباشرة عند التحميل
+        window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>
