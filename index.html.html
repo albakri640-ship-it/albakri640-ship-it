@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ديوانُ الباكري | قصائد أسرة الباكري</title>
+    <title>ديوان الباكري | قصائد أسرة الباكري</title>
     
     <!-- استيراد الخطوط العربية المعتمدة: Aref Ruqaa للشعار، Amiri للشعر، Tajawal للواجهة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,7 +214,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-2xl font-bold font-ruqaa leading-none text-olive dark:text-gold-light">ديوانُ الباكري</h1>
+                        <h1 class="text-2xl font-bold font-ruqaa leading-none text-olive dark:text-gold-light">ديوان الباكري</h1>
                         <span class="text-[11px] text-gold-dark dark:text-gold block mt-0.5">قصائد أسرة الباكري</span>
                     </div>
                 </div>
@@ -223,7 +223,6 @@
                 <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
                     <button onclick="showHomeView()" class="px-4 py-1.5 rounded-full bg-olive text-sand-light transition cursor-pointer">الرئيسية</button>
                     <button onclick="scrollToSection('poems-archive-section')" class="px-3.5 py-1.5 rounded-full text-ink dark:text-night-ink hover:bg-gold/15 transition cursor-pointer">القصائد</button>
-                    <button onclick="scrollToSection('poets-section')" class="px-3.5 py-1.5 rounded-full text-ink dark:text-night-ink hover:bg-gold/15 transition cursor-pointer">الشعراء</button>
                 </nav>
 
                 <!-- شريط البحث الفوري الذكي -->
@@ -303,7 +302,7 @@
                                 <!-- يميناً: عنوان الديوان بخط عارف رقعة -->
                                 <div class="space-y-3">
                                     <h2 class="text-5xl sm:text-6xl font-bold font-ruqaa text-olive dark:text-gold-light leading-tight">
-                                        ديوانُ الباكري
+                                        ديوان الباكري
                                     </h2>
                                     <!-- قوس ذهبي زخرفي تحت الاسم -->
                                     <svg class="w-48 h-4 mx-auto md:mx-0 text-gold" viewBox="0 0 200 16" fill="none">
@@ -345,10 +344,10 @@
                 <!-- حاوية أقسام الصفحة الرئيسية -->
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
 
-                    <!-- 2. قسم أبرز الشعراء (الشعراء الثلاثة المعتمدون فقط) -->
+                    <!-- 2. قسم الشعراء (الشعراء الثلاثة المعتمدون فقط) -->
                     <section id="poets-section" class="space-y-6">
                         <div class="text-center space-y-2">
-                            <h3 class="text-3xl font-bold font-ruqaa text-olive dark:text-gold-light">أبرزُ الشعراء</h3>
+                            <h3 class="text-3xl font-bold font-ruqaa text-olive dark:text-gold-light">الشعراء</h3>
                             <div class="flex items-center justify-center gap-2 text-gold">
                                 <span class="h-px w-20 bg-gold/60"></span>
                                 <span class="text-xs">❖</span>
@@ -361,33 +360,13 @@
                         </div>
                     </section>
 
-                    <!-- 3. قسم أحدث القصائد (بعرض الصفحة بالكامل) -->
-                    <section id="latest-poems-section">
-                        <div class="bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border rounded-3xl p-6 sm:p-7 shadow-2xs">
-                            <div class="flex items-center justify-between border-b border-sand-border/70 dark:border-night-border pb-3 mb-4">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-1.5 h-5 rounded-full bg-gold"></span>
-                                    <h3 class="text-xl font-bold font-ruqaa text-olive dark:text-gold-light">أحدث القصائد</h3>
-                                </div>
-                                <button onclick="scrollToSection('poems-archive-section')" class="text-xs font-medium text-gold-dark dark:text-gold hover:underline cursor-pointer">
-                                    عرض الكل ←
-                                </button>
-                            </div>
-
-                            <!-- بطاقة أحدث قصيدة -->
-                            <div id="latest-poem-highlight">
-                                <!-- تُملأ تلقائياً بأحدث قصيدة -->
-                            </div>
-                        </div>
-                    </section>
-
-                    <!-- 4. أرشيف قصائد الديوان الكامل والفلاتر -->
-                    <section id="poems-archive-section" class="space-y-5 pt-4 border-t border-sand-border dark:border-night-border">
+                    <!-- 3. أرشيف قصائد الديوان الكامل والفلاتر (خزانة القصائد) -->
+                    <section id="poems-archive-section" class="space-y-5 pt-6 border-t border-sand-border dark:border-night-border">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-center gap-2.5">
                                 <span class="w-1.5 h-6 rounded-full bg-olive dark:bg-gold"></span>
-                                <h3 class="text-2xl font-bold font-ruqaa text-olive dark:text-gold-light">خزانة القصائد</h3>
-                                <span id="total-poems-badge" class="px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold-light text-xs font-bold">1 قصيدة</span>
+                                <h3 class="text-2xl font-bold font-ruqaa text-olive dark:text-gold-light">القصائد</h3>
+                                <span id="total-poems-badge" class="px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold-light text-xs font-bold">2 قصيدة</span>
                             </div>
 
                             <!-- فلاتر النوع -->
@@ -414,14 +393,13 @@
                             <!-- تُملأ ديناميكياً -->
                         </div>
                     </section>
-
                 </div>
             </div>
 
             <!-- ============================================================= -->
             <!-- ب. صفحة الشاعر (Poet Profile View)                            -->
             <!-- ============================================================= -->
-            <div id="poet-view" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+            <div id="poet-view" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
                 <button onclick="showHomeView()" class="inline-flex items-center gap-2 text-sm font-medium text-olive dark:text-gold-light hover:underline cursor-pointer">
                     <span>→</span>
                     <span>العودة إلى الرئيسية</span>
@@ -445,7 +423,7 @@
             <!-- ============================================================= -->
             <!-- ج. صفحة عرض القصيدة (Poem Reader View)                        -->
             <!-- ============================================================= -->
-            <div id="poem-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+            <div id="poem-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
                 <div class="flex items-center justify-between">
                     <button onclick="showHomeView()" class="inline-flex items-center gap-2 text-sm font-medium text-olive dark:text-gold-light hover:underline cursor-pointer">
                         <span>→</span>
@@ -508,7 +486,7 @@
                     <!-- تذييل القصيدة -->
                     <div class="px-6 py-4 bg-sand-light/60 dark:bg-night-bg/60 border-t border-sand-border dark:border-night-border flex items-center justify-between text-xs text-ink-muted dark:text-night-muted">
                         <span id="reader-count">عدد الأبيات: 0</span>
-                        <span class="font-ruqaa text-sm text-olive dark:text-gold-light">ديوانُ الباكري</span>
+                        <span class="font-ruqaa text-sm text-olive dark:text-gold-light">ديوان الباكري</span>
                     </div>
                 </article>
             </div>
@@ -520,7 +498,7 @@
             <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-center text-xs">
                 <div class="flex items-center gap-3 text-gold-light">
                     <span class="h-px w-12 bg-gold/50"></span>
-                    <span class="font-ruqaa text-xl">ديوانُ الباكري</span>
+                    <span class="font-ruqaa text-xl">ديوان الباكري</span>
                     <span class="h-px w-12 bg-gold/50"></span>
                 </div>
             </div>
@@ -548,7 +526,7 @@
                 </div>
                 <div class="pt-3 border-t border-gold/30 flex items-center justify-between text-xs">
                     <span id="card-poet" class="font-bold text-olive dark:text-gold-light"></span>
-                    <span class="font-ruqaa text-base text-gold-dark dark:text-gold">ديوانُ الباكري</span>
+                    <span class="font-ruqaa text-base text-gold-dark dark:text-gold">ديوان الباكري</span>
                 </div>
             </div>
 
@@ -604,20 +582,20 @@
                 occasion: 'منظومة وعظية وحِكَمية للعلامة الشيخ أحمد بن باكر الباكري، يفتتحها بالاستعاذة والحمد والتواضع، ثم يوصي بطلب العلم وتوقير أهله، وإكرام الضيف دون منٍّ، والمحافظة على الصلاة.',
                 verses: [
                     ['استعذت بربي من جميع الشياطين', 'واحمد الله ربي حمد يملا الأراضين'],
-                    ['قال أبو عاتق المسكين وابن المساكين', 'عبد مسكين ما حصلت دنيا ولا دين'],
-                    ['عزكم يا حضاره ما معي إلا زرابين', 'ذا كلامي مُحقّق صدق ما هو تفانين'],
-                    ['قدني أدرى بعمري هو معي تمر أو تين', 'أو معي صِبر أو هو عسل في الكراعين'],
-                    ['أو معي دقيق أو أنا مليت الوعي طين', 'لكن العفو أنا سالك بـ"طه" وياسين'],
-                    ['اعف عني نهار الوزن يملا الميازين', 'وألف صلوا على أحمد كل ما يُكتبوا سين'],
-                    ['أو كُتِب زاي أو يُكْتَب قفا سينها شين', 'وآل طه ولاصحاب الرجال الميامين'],
+                    ['قال ابو عاتق المسكين وابن المساكين', 'عبد مسكين ما حصلت دنيا ولا دين'],
+                    ['عزكم يا حضاره ما معي إلا زرابين', 'ذا كلامي محقق صدق ما هو تفانين'],
+                    ['قدني ادرى بعمري هو معي تمر أو تين', 'أو معيه صِبر أو هو عسل في الكراعين'],
+                    ['أو معيه دقيق أو انا مليت الوعي طين', 'لكن العفو انا سالك بـ"طه" وياسين'],
+                    ['اعف عني نهار الوزن يملا الميازين', 'والف صلوا على أحمد كل ما يُكتبوا سين'],
+                    ['أو كُتِب زاي أو يُكْتَب قفا سينها شين', 'وآل طه ولصحاب الرجال الميامين'],
                     ['بعد يا صاحب العقل اسمع النصح ذلحين', 'اسمع النصح وتلقن لما قلت تلقين'],
-                    ['اسمعه واتقنه واحذر يقع منك تهوين', 'اطلب العلم ترشد بالعُلا والتفانين'],
+                    ['اسمعه واتقنه واحذر يقع منك تهوين', 'اطلب العلم تَرشد بالعُلا والتفانين'],
                     ['اطلب العلم تنجى من شرور المساجين', 'اطلب العلم لو تنفق جميع المخازين'],
                     ['اطلب العلم حتى لو تسافر إلى الصين', 'فإن فيه الهنا والعز والنور والدين'],
                     ['قد ورد عن رسول الله كنز البراهين', 'إن ركعه من العالم تعادل ثمانين'],
                     ['فوق تسع المائة والحِق على التسع عشرين', 'وإن ركعه بألف من سواه خذوا دين'],
-                    ['عزوا العلم وأهله ترتقون العلالين', 'عزوا العلم وأهله تنشقون الرياحين'],
-                    ['فصل وتسمعوا في نظمنا يا مفاطين', 'اكرموا الضيف إن الضيف نور وتبيين'],
+                    ['عزوا العلم واهله ترتقون العلالين', 'عزوا العلم واهله تنشقون الرياحين'],
+                    ['فصل: وتسمعوا في نظمنا يا مفاطين', 'اكرموا الضيف إن الضيف نور وتبيين'],
                     ['اكرموا الضيف إن الضيف نور وتحسين', 'من ذبح شاه للضيفان نال المسامين'],
                     ['والذبيحة لمولاها تقع في الميازين', 'يغفر الذنب عند الذبح يا ناس تيقين'],
                     ['سعد من قد ذبح للضيف واعطى القعانين', 'وانفق الحب والقهوة وتاك الرقاعين'],
@@ -627,7 +605,51 @@
                     ['قاطعين الصلاة القاطعين الملاعين', 'تم نظمي وانا أحمد باكر أختم بياسين'],
                     ['رب سالك بحق الواقعة والطواسين', 'ترحم أحمد ولد باكر وتستر له آمين'],
                     ['وألف صلى على من جاء يعلم بتفهين', 'النبي ذي تشفع يوم كشف المدافين'],
-                    ['وآل طه والاصحاب الرجال الميامين', 'يا الله أغفر لكاتبها ومن قال آمين']
+                    ['وآل طه والاصحاب الرجال الميامين', 'يا الله اغفر لكاتبها ومن قال آمين']
+                ]
+            },
+            {
+                id: 2,
+                title: 'نصيحةٌ في الصلاح واجتناب اللهو',
+                poetId: 'ahmed',
+                type: 'نبطي',
+                genre: 'حكمة ووصايا',
+                occasion: 'قصيدة وعظية للعلامة الشيخ أحمد بن باكر الباكري، يفتتحها بالفخر بنسب الباكري وأنصار النبي ﷺ، ثم يدعو لصلاح الذرية والمسلمين، ويوصي أهل بيحان بلزوم العلم والمساجد والذكر، ويحذر من الملاهي والغفلة وتذكر الموت والآخرة.',
+                verses: [
+                    ['قال بداع الابيات الزيان النواصح', 'بالنصح المسلمين الخائفين الصوالح'],
+                    ['شاعر من مشايخ أولياء كل رابح', 'باكري من صميم انصار طه الفوالح'],
+                    ['أوس لانصار ذي ما يفرحوا بالمدايح', 'ذي حموا للنبي والشكر ظاهر وطافح'],
+                    ['قابضين السيوف الباترات الذوابح', 'والرماح الطويلة والخوذ والصفايح'],
+                    ['راكبين الخيول الصافنات الجوامح', 'جاهدوا الكافرين ناطحوا بالمناطح'],
+                    ['تركوا الكفر وأهله بالبواتر جنادح', 'رب ترضى عليهم بالمساء والصبايح'],
+                    ['يا رب أدعوك وفقني بدعوة تكافح', 'باب عرشك وهو مفتوح يا خير فاتح'],
+                    ['يالله أدعوك تصلح عاتق ابني وصالح', 'واصلح اللي يجي من بعد عاتق وصالح'],
+                    ['واصلح اللي يجي من بعد عاتق وصالح', 'واصلح اللي معي في البيت سارح ورايح'],
+                    ['واصلح الحاضرين من قرب ونازح', 'واصلح المسلمين الكل يا ذا المصالح'],
+                    ['والف صلوا على طه الرسول المسامح', 'النبي إذا رأيته باترى النور لايح'],
+                    ['رب صل عليه كل ما السيل سابح', 'أو لَمَا البرق ومسى في الليالي يلامح'],
+                    ['واحتمل سيل لسحاب ذي لشقه اللواقح', 'والتقى في الملاقي سيل فضحه ومالح'],
+                    ['ثم نحى وسقوا به نهوج الموالح', 'بعد ذلحين يا عازم بخطي وسارح'],
+                    ['من مطارح عزيزه حيها من مطارح', 'بيت باكر بن احمد ذي لبيحان ناصح'],
+                    ['أوصهم يا معنا في الأمور الصوالح', 'فالأمور الصوالح تلتقي في المصالح'],
+                    ['واعملوا الخير يكثر رعيكم والمسارح', 'ورحموا العلم والتعليم فاعلم رابح'],
+                    ['وارحموا للمساجد واقبضوا للمسابح', 'من قبض للمسابح سار في الخير سابح'],
+                    ['واذكروا يا عباد الله تاك الجوايح', 'يوم تنزع علينا الروح والوجه كالح'],
+                    ['والعرق سال من اوجاه المساكين راشح', 'يوم باموت باتسمع معزى يصايح'],
+                    ['والبنيات بايعلن لصوت الصوايح', 'آه مني كما أني رحت قبل الروايح'],
+                    ['ثم يلقون من قد مات تحت الرضايح', 'جاء نكير ومكنر في صورها القبايح'],
+                    ['سعد من كان صالح ويل من كان طالح', 'لكن أرجوه سبحانه لخلقه يسامح'],
+                    ['يغفر الذنب يستر عيبنا والفضايح', 'وتركوا اللهو تنجوا من نيارٍ لوافح'],
+                    ['جنبوا للملاهي والأمور القبايح', 'حيث بعض العرب شفناه هالك ورايح'],
+                    ['يتبع اللهو كانه يتبع الطير شارح', 'إذا علم بالملاعب سار غاره وفارح'],
+                    ['يسمع الطبل والمزمار والشرح ضابح', 'في بعوض الأماكن والقرى والمطارح'],
+                    ['يتبعون الشواحذ ذي لهن ريح نافح', 'باتراها تطمر مثل كلبه تنابح'],
+                    ['ما من انسان باتلقاه معهن يرامح', 'يطمروا كلهم يا لِعن تاك المشاقح'],
+                    ['كل من قام معهم فاعلم انه مكادح', 'يلفحه لعن من موالها إذا قام لافح'],
+                    ['ما درى القيم انه خاض في بحر مالح', 'ما درى أن الشواحذ سوته في المسالح'],
+                    ['بعض بيت العلا والعز قايم يمازح', 'هان واهتان شيبه قيم معهم يماشح'],
+                    ['والبعر خاص في ذا الوقت واللول لافح', 'وألف صلوا على المختار مشتاق مادح'],
+                    ['أولما البرق واستالت بلاد المجانح', 'ثم آله واصحابٍ كرامٍ صوالح']
                 ]
             }
         ];
@@ -674,7 +696,6 @@
         // =====================================================================
         function initApp() {
             renderPoetsGrid();
-            renderLatestPoemHighlight();
             renderGenreFilters();
             renderPoemsList();
         }
@@ -705,42 +726,6 @@
                     </div>
                 `;
             }).join('');
-        }
-
-        function renderLatestPoemHighlight() {
-            const container = document.getElementById('latest-poem-highlight');
-            const latest = poemsData[0];
-            if (!latest) return;
-            const poet = poetsData.find(p => p.id === latest.poetId);
-
-            container.innerHTML = `
-                <div onclick="openPoemReader(${latest.id})" class="group p-5 rounded-2xl bg-sand-light/80 dark:bg-night-bg/80 border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="space-y-2 text-center sm:text-right flex-1">
-                        <div class="inline-flex items-center gap-2 text-xs text-gold-dark dark:text-gold font-medium">
-                            <span>${latest.type}</span>
-                            <span>•</span>
-                            <span>${latest.genre}</span>
-                            <span>•</span>
-                            <span>${latest.verses.length} بيتاً</span>
-                        </div>
-                        <h4 class="text-2xl font-bold font-poetry text-ink dark:text-night-ink group-hover:text-olive dark:group-hover:text-gold-light transition">
-                            ${latest.title}
-                        </h4>
-                        <p class="poetry-font text-base sm:text-lg text-ink-muted dark:text-night-muted">
-                            « ${latest.verses[0][0]} .. ${latest.verses[0][1]} »
-                        </p>
-                        <div class="pt-1 text-xs font-bold text-olive dark:text-gold-light">
-                            لـ ${poet ? poet.fullName : ''}
-                        </div>
-                    </div>
-                    <div class="shrink-0 self-center">
-                        <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-olive text-sand-light text-xs font-medium group-hover:bg-olive-light transition">
-                            <span>قراءة القصيدة</span>
-                            <span>←</span>
-                        </span>
-                    </div>
-                </div>
-            `;
         }
 
         function renderGenreFilters() {
@@ -959,6 +944,7 @@
         function executeSearchNavigation() {
             hideSearchDropdowns();
             showHomeView();
+            renderPoemsList();
             setTimeout(() => {
                 const el = document.getElementById('poems-archive-section');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -1147,12 +1133,58 @@
         function copyFullPoem() {
             if (!state.currentPoem) return;
             const poet = poetsData.find(p => p.id === state.currentPoem.poetId);
-            const versesText = state.currentPoem.verses.map(v => `${v[0]}   ***   ${v[1]}`).join('\n');
+            // تنسيق كل بيت بحيث يكون الصدر في سطر والعجز في السطر الذي يليه مباشرة مع سطر فارغ بين الأبيات
+            const versesText = state.currentPoem.verses.map(v => `${v[0]}\n${v[1]}`).join('\n\n');
             const fullText = `${state.currentPoem.title}\nلـ ${poet ? poet.fullName : ''}\n\n${versesText}\n\n— من ديوان الباكري`;
             
             copyTextFallback(fullText);
-            showToast('تم نسخ القصيدة كاملة إلى الحافظة');
+            showToast('تم نسخ القصيدة');
         }
+
+        // اعتراض التحديد اليدوي للأبيات والنسخ (Ctrl+C أو قائمة النسخ) لضمان ظهور كل شطر في سطر مستقل
+        document.addEventListener('copy', function(e) {
+            const versesContainer = document.getElementById('verses-container');
+            if (!versesContainer) return;
+
+            const selection = window.getSelection();
+            if (!selection || selection.isCollapsed) return;
+
+            // التحقق من أن التحديد يقع داخل حاوية الأبيات
+            const anchorNode = selection.anchorNode;
+            const focusNode = selection.focusNode;
+            if (!versesContainer.contains(anchorNode) && !versesContainer.contains(focusNode)) return;
+
+            const range = selection.getRangeAt(0);
+            const rows = versesContainer.querySelectorAll('.verse-row');
+            const formattedVerses = [];
+
+            rows.forEach(row => {
+                if (range.intersectsNode(row)) {
+                    const shatrs = row.querySelectorAll('.shatr');
+                    const lines = [];
+                    shatrs.forEach(shatr => {
+                        if (range.intersectsNode(shatr)) {
+                            // جمع كلمات الشطر المتداخلة مع التحديد بمسافات طبيعية
+                            const words = Array.from(shatr.querySelectorAll('.shatr-word'))
+                                .filter(w => range.intersectsNode(w))
+                                .map(w => w.textContent.trim())
+                                .filter(Boolean);
+                            if (words.length > 0) {
+                                lines.push(words.join(' '));
+                            }
+                        }
+                    });
+                    if (lines.length > 0) {
+                        formattedVerses.push(lines.join('\n'));
+                    }
+                }
+            });
+
+            if (formattedVerses.length > 0 && e.clipboardData) {
+                e.preventDefault();
+                e.clipboardData.setData('text/plain', formattedVerses.join('\n\n'));
+            }
+        });
 
         function openVerseModal(verseIndex) {
             if (!state.currentPoem) return;
@@ -1183,9 +1215,10 @@
         function copySingleVerse() {
             if (!state.selectedVerseForCard) return;
             const { sadr, ajuz, poetName } = state.selectedVerseForCard;
-            const text = `« ${sadr}\n   ${ajuz} »\n\n— ${poetName} (ديوان الباكري)`;
+            // وضع الصدر في سطر والعجز في السطر التالي مباشرة دون مسافات بادئة
+            const text = `${sadr}\n${ajuz}\n\n— ${poetName} (ديوان الباكري)`;
             copyTextFallback(text);
-            showToast('تم نسخ البيت منسقاً للمشاركة');
+            showToast('تم نسخ البيت منسقاً (كل شطر في سطر)');
             closeVerseModal();
         }
 
