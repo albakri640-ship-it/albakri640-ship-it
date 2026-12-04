@@ -139,20 +139,86 @@
             user-select: none;
         }
 
+        /* =====================================================================
+           تنسيق الرباعيات الإيقاعية (توزيع متوازن عبر عرض السطر مع ضبط حواف
+           كل مقطع رأسياً مع المقطع الذي فوقه والذي تحته)
+           ===================================================================== */
+        .verses-wrapper.quatrain-mode {
+            max-width: 960px;
+            font-size: var(--poem-font-size, clamp(0.84rem, 1.9vw, 1.45rem));
+        }
+
+        .verse-row.quatrain-row {
+            display: grid;
+            grid-template-columns: var(--q-col-0, max-content) auto var(--q-col-1, max-content) auto var(--q-col-2, max-content) auto var(--q-col-3, max-content);
+            justify-content: center;
+            align-items: baseline;
+            column-gap: clamp(8px, 1.4vw, 18px);
+            padding: 0.55rem 1.75rem;
+        }
+
+        .quatrain-segment {
+            display: inline-block;
+            text-align: justify;
+            text-align-last: justify;
+            width: 100%;
+            min-width: 0;
+            line-height: 2.15;
+            white-space: nowrap;
+            color: inherit;
+        }
+
+        .quatrain-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding-inline: clamp(2px, 0.5vw, 8px);
+            color: rgba(181, 142, 88, 0.6);
+            font-size: 0.65em;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .verse-row.quatrain-row .verse-separator {
+            padding-inline: clamp(10px, 2.2vw, 32px);
+        }
+
+        .quatrain-segment.qafiya-final {
+            color: #8E6B3B;
+            font-weight: 700;
+        }
+
+        .dark .quatrain-segment.qafiya-final {
+            color: #CFAF7E;
+        }
+
         /* التجاوب للآيباد والشاشات المتوسطة */
         @media (max-width: 900px) {
-            .verses-wrapper {
+            .verses-wrapper,
+            .verses-wrapper.quatrain-mode {
                 max-width: 100%;
             }
             .verse-row {
                 padding: 0.45rem 1.35rem;
             }
+            .verse-row.quatrain-row {
+                padding: 0.45rem 1.25rem;
+                column-gap: 6px;
+            }
         }
 
         /* التجاوب للجوال مع الحفاظ على عمودين متوازيين وموزونين */
-        @media (max-width: 599px) {
+        @media (max-width: 639px) {
             .verse-row {
                 padding: 0.35rem 0.5rem;
+                column-gap: 10px;
+            }
+            .verse-row.quatrain-row {
+                padding: 0.35rem 0.4rem;
+                column-gap: 4px;
+            }
+            .verse-row.quatrain-row .verse-separator {
+                padding-inline: 4px;
             }
             .shatr {
                 gap: 0.12em;
@@ -359,7 +425,7 @@
                             <div class="flex items-center gap-2.5">
                                 <span class="w-1.5 h-6 rounded-full bg-olive dark:bg-gold"></span>
                                 <h3 class="text-2xl font-bold font-ruqaa text-olive dark:text-gold-light">القصائد</h3>
-                                <span id="total-poems-badge" class="px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold-light text-xs font-bold">2 قصيدة</span>
+                                <span id="total-poems-badge" class="px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold-light text-xs font-bold">3 قصيدة</span>
                             </div>
 
                             <!-- فلاتر النوع -->
@@ -416,13 +482,13 @@
             <!-- ============================================================= -->
             <!-- ج. صفحة عرض القصيدة (Poem Reader View)                        -->
             <!-- ============================================================= -->
-            <div id="poem-view" class="hidden max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
+            <div id="poem-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
                 <div class="flex items-center justify-between">
                     <button onclick="showHomeView()" class="inline-flex items-center gap-2 text-sm font-medium text-olive dark:text-gold-light hover:underline cursor-pointer">
                         <span>→</span>
                         <span>العودة إلى الديوان</span>
                     </button>
-                    <span class="text-xs text-ink-muted dark:text-night-muted">انقر على أي بيت لإنشاء بطاقة مشاركة</span>
+                    <span id="reader-hint" class="text-xs text-ink-muted dark:text-night-muted">انقر على أي بيت للمشاركة أو معاني الكلمات</span>
                 </div>
 
                 <article class="bg-sand-card dark:bg-night-card border border-gold/40 dark:border-night-border rounded-3xl shadow-sm overflow-hidden">
@@ -469,10 +535,10 @@
                         </button>
                     </div>
 
-                    <!-- متن القصيدة (الصدر والعجز بوزنية متساوية من الحافة للحافة) -->
-                    <div class="py-6 px-2 sm:py-10 sm:px-6 poetry-font">
+                    <!-- متن القصيدة (الصدر والعجز أو الرباعيات الأفقية) -->
+                    <div class="py-6 px-2 sm:py-10 sm:px-6 poetry-font overflow-x-auto no-scrollbar">
                         <div id="verses-container" class="verses-wrapper space-y-1">
-                            <!-- الأبيات تُحقن هنا -->
+                            <!-- الأبيات أو الرباعيات تُحقن هنا -->
                         </div>
                     </div>
 
@@ -499,33 +565,57 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 3. نافذة بطاقة البيت (Verse Share Card Modal)                          -->
+    <!-- 3. نافذة بطاقة البيت / الرباعية ومعاني الكلمات (Verse Modal)          -->
     <!-- ===================================================================== -->
     <div id="verse-card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
         <div class="w-full max-w-lg bg-sand-card dark:bg-night-card border border-gold/40 rounded-3xl p-6 shadow-2xl space-y-5">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-olive dark:text-gold-light">بطاقة بيت للمشاركة</h3>
+                <h3 id="modal-card-title" class="text-base font-bold text-olive dark:text-gold-light">خيارات البيت</h3>
                 <button onclick="closeVerseModal()" class="p-1.5 rounded-full hover:bg-gold/10 text-ink-muted cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <!-- تصميم البطاقة بالهوية البصرية -->
-            <div class="p-8 rounded-2xl bg-gradient-to-br from-sand-light to-sand-deep dark:from-olive-dark dark:to-night-bg border-2 border-gold/40 text-center space-y-5 relative overflow-hidden heritage-pattern">
-                <div class="text-gold opacity-60 text-3xl font-poetry">❝</div>
-                <div class="poetry-font text-xl sm:text-2xl font-bold text-ink dark:text-night-ink space-y-2 leading-loose">
-                    <p id="card-sadr"></p>
-                    <p id="card-ajuz"></p>
-                </div>
-                <div class="pt-3 border-t border-gold/30 flex items-center justify-between text-xs">
-                    <span id="card-poet" class="font-bold text-olive dark:text-gold-light"></span>
-                    <span class="font-ruqaa text-base text-gold-dark dark:text-gold">ديوان الباكري</span>
-                </div>
+            <!-- شريط التبويب بين مشاركة البيت ومعاني الكلمات -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border">
+                <button id="tab-share-btn" onclick="switchVerseModalTab('share')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-olive text-sand-light transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                    <span>مشاركة البيت</span>
+                </button>
+                <button id="tab-meanings-btn" onclick="switchVerseModalTab('meanings')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-ink-muted dark:text-night-muted hover:text-ink dark:hover:text-night-ink transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span>معاني الكلمات</span>
+                </button>
             </div>
 
-            <button onclick="copySingleVerse()" class="w-full py-3 px-4 rounded-xl bg-olive hover:bg-olive-light text-sand-light border border-gold/30 text-sm font-medium transition cursor-pointer">
-                نسخ نص البيت منسقاً للمشاركة
-            </button>
+            <!-- 1. قسم مشاركة البيت -->
+            <div id="modal-share-panel" class="space-y-4">
+                <div class="p-8 rounded-2xl bg-gradient-to-br from-sand-light to-sand-deep dark:from-olive-dark dark:to-night-bg border-2 border-gold/40 text-center space-y-5 relative overflow-hidden heritage-pattern">
+                    <div class="text-gold opacity-60 text-3xl font-poetry">❝</div>
+                    <div id="card-lines-container" class="poetry-font text-xl sm:text-2xl font-bold text-ink dark:text-night-ink space-y-2 leading-loose">
+                        <!-- أسطر البيت أو الرباعية تُملأ ديناميكياً -->
+                    </div>
+                    <div class="pt-3 border-t border-gold/30 flex items-center justify-between text-xs">
+                        <span id="card-poet" class="font-bold text-olive dark:text-gold-light"></span>
+                        <span class="font-ruqaa text-base text-gold-dark dark:text-gold">ديوان الباكري</span>
+                    </div>
+                </div>
+
+                <button onclick="copySingleVerse()" id="modal-copy-btn" class="w-full py-3 px-4 rounded-xl bg-olive hover:bg-olive-light text-sand-light border border-gold/30 text-sm font-medium transition cursor-pointer">
+                    نسخ نص البيت منسقاً للمشاركة
+                </button>
+            </div>
+
+            <!-- 2. قسم معاني الكلمات -->
+            <div id="modal-meanings-panel" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-sand-light/80 dark:bg-night-bg/80 border border-sand-border dark:border-night-border poetry-font text-center text-base sm:text-lg text-ink dark:text-night-ink space-y-1">
+                    <div id="meanings-verse-preview"></div>
+                </div>
+
+                <div id="meanings-list-container" class="max-h-60 overflow-y-auto space-y-2.5 pr-1">
+                    <!-- معاني الكلمات تُملأ ديناميكياً -->
+                </div>
+            </div>
         </div>
     </div>
 
@@ -599,7 +689,41 @@
                     ['رب سالك بحق الواقعة والطواسين', 'ترحم أحمد ولد باكر وتستر له آمين'],
                     ['وألف صلى على من جاء يعلم بتفهين', 'النبي ذي تشفع يوم كشف المدافين'],
                     ['وآل طه والاصحاب الرجال الميامين', 'يا الله اغفر لكاتبها ومن قال آمين']
-                ]
+                ],
+                meanings: {
+                    2: [
+                        { word: 'زرابين', meaning: 'جمع زربول، وهو الحذاء الجلدي التراثي البسيط، كناية عن الزهد وقلة ذات اليد.' },
+                        { word: 'تفانين', meaning: 'التصنّع والتكلّف في الكلام.' }
+                    ],
+                    3: [
+                        { word: 'صِبر', meaning: 'عصارة نبات الصبّار شديدة المرارة، يضرب به المثل في المرارة مقابل العسل.' },
+                        { word: 'الكراعين', meaning: 'الأوعية أو القِرَب الجلدية الصغيرة التي يُحفظ فيها العسل والسمن.' }
+                    ],
+                    4: [
+                        { word: 'الوعي', meaning: 'الأوعية والأواني المنزلية.' }
+                    ],
+                    7: [
+                        { word: 'ذلحين', meaning: 'هذا الحين، أي: الآن وفي هذه الساعة.' },
+                        { word: 'تلقّن', meaning: 'افهم واستوعب ما يُلقى إليك من النصح.' }
+                    ],
+                    8: [
+                        { word: 'تهوين', meaning: 'تهاون واستخفاف بالأمر.' }
+                    ],
+                    14: [
+                        { word: 'مفاطين', meaning: 'أهل الفطنة والذكاء والفهم.' }
+                    ],
+                    15: [
+                        { word: 'المسامين', meaning: 'الدرجات الرفيعة والسمعة الطيبة عند الله والناس.' }
+                    ],
+                    17: [
+                        { word: 'القعانين', meaning: 'الأواني والصحاف التي يُقدّم فيها الطعام للضيوف.' },
+                        { word: 'الرقاعين', meaning: 'جمع رُقعة، وهي أرغفة الخبز الرقيقة.' }
+                    ],
+                    20: [
+                        { word: 'ازكنوا', meaning: 'تثبّتوا وتيقّنوا واحرصوا.' },
+                        { word: 'مزاكين', meaning: 'أهل الثقة والأمانة واليقين.' }
+                    ]
+                }
             },
             {
                 id: 2,
@@ -624,11 +748,11 @@
                     ['واحتمل سيل لسحاب ذي لنشته اللواقح', 'والتقى في الملاقي سيل فضحه ومالح'],
                     ['ثم نحى وسقوا به نهوج الموالح', 'بعد ذلحين يا عازم بخطي وسارح'],
                     ['من مطارح عزيزه حيها من مطارح', 'بيت باكر بن احمد ذي لبيحان ناصح'],
-                    ['أوصهم يا معنَّا في الأمور الصوالح', 'فالأمور الصوالح تلتقي الى المصالح'],
+                    ['أوصهم يا معنَّى في الأمور الصوالح', 'فالأمور الصوالح تلتقي الى المصالح'],
                     ['واعملوا الخير يكثر رعيكم والمسارح', 'ورحموا العلم والتعليم فالعلم رابح'],
                     ['وارحموا للمساجد واقبضوا للمسابح', 'من قبض للمسابح سار في الخير سابح'],
                     ['واذكروا يا عباد الله تاك الجوايح', 'يوم تنزع علينا الروح والوجه كالح'],
-                    ['والعرق سال من اوجاه المساكين راشح', 'يوم باموت باتسمع معزى يصايح'],
+                    ['والعرق سال من اوجاه المساكين راشح', 'يوم باموت باتسمع معزي يصايح'],
                     ['والبنيات بايعلن لصوت الصوايح', 'آه مني كما اني رحت قبل الروايح'],
                     ['ثم يلقون من قد مات تحت الرضايح', 'جاء نكير ومكنر في صورها القبايح'],
                     ['سعد من كان صالح ويل من كان طالح', 'لكن ارجوه سبحانه لخلقه يسامح'],
@@ -638,12 +762,111 @@
                     ['يسمع الطبل والمزمار والشرح ضابح', 'في بعوض الأماكن والقرى والمطارح'],
                     ['يتبعون الشواحذ ذي لهن ريح نافح', 'باتراها تطمر مثل كلبه تنابح'],
                     ['ما من انسان باتلقاه معهن يرامح', 'يطمروا كلهم يا لعن تاك المشاقح'],
-                    ['كل من قام معهم فاعلم انه مكادح', 'يلفحه لعن من مواله اذا قام لافح'],
+                    ['كل من قام معهم فاعلم انه مكادح', 'يلفحه لعن من مولاه اذا قام لافح'],
                     ['ما درى القيم انه خاض في بحر مالح', 'ما درى ان الشواحذ سوته في المسالح'],
                     ['بعض بيت العلا والعز قايم يمازح', 'هان واهتان شيبه قيم معهم يماشح'],
                     ['والبعر غاص في ذا الوقت واللول طافح', 'والفْ صلوا على المختار ما اشتاق مادح'],
                     ['أو لَمَا البرق واستالت بلاد المجانح', 'ثم آلٍ واصحابٍ كرامٍ صوالح']
-                ]
+                ],
+                meanings: {
+                    0: [
+                        { word: 'بدّاع الأبيات', meaning: 'ناظم الشعر ومُنشئه.' },
+                        { word: 'الزيان النواصح', meaning: 'الأبيات الحِسان الخالصة للنصح.' }
+                    ],
+                    1: [
+                        { word: 'الفوالح', meaning: 'الفائزون المفلحون بنصرة النبي ﷺ.' }
+                    ],
+                    5: [
+                        { word: 'جنادح', meaning: 'صَرعى متساقطون في ساحة المعركة.' }
+                    ],
+                    11: [
+                        { word: 'لَمَا البرق', meaning: 'لمع البرق وأضاء في السماء.' }
+                    ],
+                    12: [
+                        { word: 'اللواقح', meaning: 'الرياح التي تلقّح السحاب فينزل المطر.' },
+                        { word: 'الملاقي', meaning: 'مَجمع السيول وموضع التقاء الأودية.' }
+                    ],
+                    13: [
+                        { word: 'نهوج الموالح', meaning: 'طرق ومجاري السقي التي تُروى بها الأراضي الزراعية.' }
+                    ],
+                    14: [
+                        { word: 'مطارح', meaning: 'الديار والمنازل ومواطن السكن.' }
+                    ],
+                    18: [
+                        { word: 'الجوايح', meaning: 'الشدائد والأهوال العظيمة عند سكرات الموت.' }
+                    ],
+                    21: [
+                        { word: 'الرضايح', meaning: 'الحجارة والصفائح التي يُسقّف بها اللحد في القبر.' }
+                    ],
+                    26: [
+                        { word: 'الشرح ضابح', meaning: 'الرقص والغناء الصاخب في مجالس اللهو.' }
+                    ],
+                    30: [
+                        { word: 'القَيم', meaning: 'المرء أو الرجل الذي ينغمس في الغفلة.' }
+                    ]
+                }
+            },
+            {
+                id: 3,
+                title: 'المحمدية',
+                poetId: 'ahmed',
+                type: 'نبطي',
+                genre: 'المدائح النبوية',
+                layout: 'quatrain',
+                occasion: 'منظومة المحمدية وهي من آخر قصائد العلامة الشيخ أحمد بن باكر الباكري في المدائح النبوية، يفتتحها بذكر الله والصلاة على النبي محمد ﷺ، ثم يبين فضل ذكره ومحبته، ويوصي بإقامة الصلاة وإيتاء الزكاة وحج بيت الله وزيارة قبره الشريف، ويختم بالتذكير بيوم القيامة والتوسل بالصلاة والسلام على المصطفى ﷺ.',
+                verses: [
+                    ['الله الله', 'الله الله', 'يا رب صلي', 'على محمد'],
+                    ['الباكري قال', 'يا كل رجال', 'عارف وفقال', 'يذكر محمد'],
+                    ['من يذكره طاب', 'يلحق بالاقطاب', 'ما انا بكذاب', 'هذا محمد'],
+                    ['طه الممجد', 'ذكره للرمد', 'يشفى ويسعد', 'من جا محمد'],
+                    ['طه حبيبي', 'مسكي وطيبي', 'يا ناس صلوا', 'على محمد'],
+                    ['القلب يرحم', 'طه المقدم', 'والرب سلم', 'على محمد'],
+                    ['هذا وبا ابدع', 'في النظم واسجع', 'بابيات تنفع', 'فيها محمد'],
+                    ['با ابدع في أبيات', 'حلوات زينات', 'فيها صلاتي', 'على محمد'],
+                    ['يا كل حاضر', 'قول ابن باكر', 'نور المحضار', 'نذكر محمد'],
+                    ['قوله نصيحة', 'والله صحيحة', 'با انصح بما قال', 'سيدي محمد'],
+                    ['صلوا وصوموا', 'والليل قوموا', 'قدم قام في الليل', 'يعبد محمد'],
+                    ['من لا يصلي', 'خيره مولي', 'ملعون يا ناس', 'قاله محمد'],
+                    ['والمال زكوه', 'من قبل تبكوه', 'مانع زكاته', 'خصمه محمد'],
+                    ['والبيت حجاً', 'يشهد لمن جاء', 'وبعد ذا الحج', 'زوروا محمد'],
+                    ['يهني لمن سار', 'عاني وزوار', 'ينظر في أنوار', 'سيدي محمد'],
+                    ['والقلب فزعان', 'من يوم طنان', 'والانس والجان', 'تدعو محمد'],
+                    ['يوم التجساس', 'والخلق تحتاس', 'وكل ذا الناس', 'ترجوا محمد'],
+                    ['في يوم ما عاد', 'رامي وعواد', 'ولا لنا زاد', 'إلا محمد'],
+                    ['هذا وبا ادعوك', 'يالله وارجوك', 'تبلغ صلاتي', 'على محمد'],
+                    ['والف صلاتي', 'مدة حياتي', 'تذهب وتاتي', 'إلى محمد'],
+                    ['الباكري تم', 'نظمه وختم', 'والرب سلم', 'على محمد']
+                ],
+                meanings: {
+                    1: [
+                        { word: 'فقّال', meaning: 'فصيح بليغ يُحسن القول والنظم.' }
+                    ],
+                    2: [
+                        { word: 'الأقطاب', meaning: 'كبار الأولياء والصالحين.' }
+                    ],
+                    6: [
+                        { word: 'أبدع', meaning: 'أفتتح النظم وأنشئ الأبيات.' }
+                    ],
+                    8: [
+                        { word: 'المحضار', meaning: 'المجلس والمحفل الذي يجتمع فيه الناس.' }
+                    ],
+                    11: [
+                        { word: 'خيره مولّي', meaning: 'ذاهب ومُدبر، أي لا بركة في ماله ولا عمله.' }
+                    ],
+                    14: [
+                        { word: 'عاني', meaning: 'قاصد الزيارة متكبّداً مشقة السفر شوقاً ومحبة.' }
+                    ],
+                    15: [
+                        { word: 'يوم طنّان', meaning: 'يوم القيامة الذي يشتد هوله وصوته.' }
+                    ],
+                    16: [
+                        { word: 'التجساس', meaning: 'التحري والحساب الدقيق يوم العرض على الله.' },
+                        { word: 'تحتاس', meaning: 'تضطرب وتتحيّر من شدة الموقف.' }
+                    ],
+                    17: [
+                        { word: 'رامي وعوّاد', meaning: 'كناية عن الأهل والعشيرة والأنصار في الدنيا.' }
+                    ]
+                }
             }
         ];
 
@@ -722,7 +945,7 @@
         }
 
         function renderGenreFilters() {
-            const genres = ['الكل', 'حكمة ووصايا', 'فخر ومدح', 'مناسبات الأسرة', 'رثاء', 'زهد ومناجاة'];
+            const genres = ['الكل', 'المدائح النبوية', 'حكمة ووصايا', 'فخر ومدح', 'مناسبات الأسرة', 'رثاء', 'زهد ومناجاة'];
             const container = document.getElementById('genre-filters');
             container.innerHTML = genres.map(genre => {
                 const active = state.selectedGenre === genre;
@@ -737,6 +960,23 @@
                     </button>
                 `;
             }).join('');
+        }
+
+        function formatVersePreviewHTML(verse, isQuatrain) {
+            if (isQuatrain && verse.length >= 4) {
+                return `
+                    <div class="grid grid-cols-4 gap-x-2 text-center text-sm sm:text-base">
+                        <p class="truncate">${verse[0]}</p>
+                        <p class="truncate">${verse[1]}</p>
+                        <p class="truncate">${verse[2]}</p>
+                        <p class="truncate">${verse[3]}</p>
+                    </div>
+                `;
+            }
+            return `
+                <p class="truncate">${verse[0]}</p>
+                <p class="truncate text-left">${verse[1]}</p>
+            `;
         }
 
         function renderPoemsList() {
@@ -786,6 +1026,7 @@
 
             container.innerHTML = filtered.map(poem => {
                 const poet = poetsData.find(p => p.id === poem.poetId);
+                const isQuatrain = poem.layout === 'quatrain';
                 
                 let matchedVerse = poem.verses[0];
                 let isMatchedSnippet = false;
@@ -797,11 +1038,14 @@
                     }
                 }
 
+                const countLabel = `${poem.verses.length} بيتاً`;
+                const snippetHint = 'بيت مطابق للبحث:';
+
                 return `
                     <div onclick="openPoemReader(${poem.id})" 
                         class="group p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex flex-col justify-between shadow-2xs">
                         <div>
-                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
                                 <span class="text-xs font-bold text-olive dark:text-gold-light">${poet ? poet.fullName : ''}</span>
                                 <div class="flex items-center gap-1.5">
                                     <span class="px-2.5 py-0.5 rounded-full bg-sand-light dark:bg-night-bg text-[11px] text-ink-muted dark:text-night-muted border border-sand-border dark:border-night-border">${poem.type}</span>
@@ -813,16 +1057,15 @@
                                 ${poem.title}
                             </h4>
 
-                            <!-- مطلع القصيدة أو البيت المطابق للبحث -->
+                            <!-- مطلع القصيدة أو البيت/الرباعية المطابقة للبحث -->
                             <div class="p-3.5 rounded-2xl bg-sand-light/80 dark:bg-night-bg/80 border border-sand-border/70 dark:border-night-border poetry-font text-base text-ink-muted dark:text-night-muted">
-                                ${isMatchedSnippet ? '<span class="block font-sans text-[11px] text-gold-dark dark:text-gold mb-1">بيت مطابق للبحث:</span>' : ''}
-                                <p class="truncate">${matchedVerse[0]}</p>
-                                <p class="truncate text-left">${matchedVerse[1]}</p>
+                                ${isMatchedSnippet ? `<span class="block font-sans text-[11px] text-gold-dark dark:text-gold mb-1">${snippetHint}</span>` : ''}
+                                ${formatVersePreviewHTML(matchedVerse, isQuatrain)}
                             </div>
                         </div>
 
                         <div class="mt-4 pt-3 border-t border-sand-border/60 dark:border-night-border flex items-center justify-between text-xs text-ink-muted dark:text-night-muted">
-                            <span>${poem.verses.length} بيتاً</span>
+                            <span>${countLabel}</span>
                             <span class="font-bold text-olive dark:text-gold-light group-hover:translate-x-[-3px] transition">قراءة القصيدة الكاملة ←</span>
                         </div>
                     </div>
@@ -905,13 +1148,14 @@
                     html += matchedPoems.map(poem => {
                         const poet = poetsData.find(p => p.id === poem.poetId);
                         const matchingVerse = poem.verses.find(v => normalizeArabic(v.join(' ')).includes(normQuery));
+                        const snippetText = matchingVerse ? matchingVerse.join(' .. ') : '';
                         return `
                             <button onclick="selectSearchPoem(${poem.id})" class="w-full text-right px-4 py-2.5 hover:bg-gold/15 transition block border-b border-sand-border/50 dark:border-night-border cursor-pointer">
                                 <div class="flex items-center justify-between">
                                     <span class="text-sm font-bold font-poetry text-ink dark:text-night-ink">${poem.title}</span>
                                     <span class="text-[11px] text-gold-dark dark:text-gold">${poet ? poet.shortName : ''}</span>
                                 </div>
-                                ${matchingVerse ? `<p class="text-xs poetry-font text-ink-muted dark:text-night-muted truncate mt-0.5">« ${matchingVerse[0]} .. ${matchingVerse[1]} »</p>` : ''}
+                                ${matchingVerse ? `<p class="text-xs poetry-font text-ink-muted dark:text-night-muted truncate mt-0.5">« ${snippetText} »</p>` : ''}
                             </button>
                         `;
                     }).join('');
@@ -1013,16 +1257,21 @@
                     </div>
                 `;
             } else {
-                listEl.innerHTML = poetPoems.map(poem => `
-                    <div onclick="openPoemReader(${poem.id})" class="p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer">
-                        <div class="flex items-center justify-between text-xs text-ink-muted dark:text-night-muted mb-2">
-                            <span class="text-gold-dark dark:text-gold font-medium">${poem.genre} • ${poem.type}</span>
-                            <span>${poem.verses.length} بيتاً</span>
+                listEl.innerHTML = poetPoems.map(poem => {
+                    const isQuatrain = poem.layout === 'quatrain';
+                    const countLabel = `${poem.verses.length} بيتاً`;
+                    const previewLine = isQuatrain ? poem.verses[0].join(' .. ') : `${poem.verses[0][0]} .. ${poem.verses[0][1]}`;
+                    return `
+                        <div onclick="openPoemReader(${poem.id})" class="p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer">
+                            <div class="flex items-center justify-between text-xs text-ink-muted dark:text-night-muted mb-2">
+                                <span class="text-gold-dark dark:text-gold font-medium">${poem.genre} • ${poem.type}</span>
+                                <span>${countLabel}</span>
+                            </div>
+                            <h4 class="text-2xl font-bold font-poetry mb-2">${poem.title}</h4>
+                            <p class="poetry-font text-base text-ink-muted dark:text-night-muted truncate">${previewLine}</p>
                         </div>
-                        <h4 class="text-2xl font-bold font-poetry mb-2">${poem.title}</h4>
-                        <p class="poetry-font text-base text-ink-muted dark:text-night-muted truncate">${poem.verses[0][0]} .. ${poem.verses[0][1]}</p>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
         }
 
@@ -1039,6 +1288,7 @@
             document.getElementById('reader-title').textContent = poem.title;
             document.getElementById('reader-type').textContent = poem.type;
             document.getElementById('reader-genre').textContent = poem.genre;
+            document.getElementById('reader-hint').textContent = 'انقر على أي بيت للمشاركة أو معاني الكلمات';
             
             const poetBtn = document.getElementById('reader-poet-btn');
             poetBtn.textContent = poet ? poet.fullName : 'شاعر من الأسرة';
@@ -1053,6 +1303,8 @@
             }
 
             document.getElementById('reader-count').textContent = `عدد الأبيات: ${poem.verses.length}`;
+            
+            updateNumberingButtonLabel();
             renderPoemVerses();
         }
 
@@ -1063,15 +1315,163 @@
             return `<div class="shatr${isSingle ? ' single-word' : ''} text-ink dark:text-night-ink">${inner}</div>`;
         }
 
+        // دالة حساب العرض البصري الفعلي للنص العربي
+        const _measureCanvas = document.createElement('canvas');
+        const _measureCtx = _measureCanvas.getContext('2d');
+        function measurePoetryTextWidth(text, fontSpec) {
+            _measureCtx.font = fontSpec;
+            return _measureCtx.measureText(text).width;
+        }
+
+        // موازنة طول المقطع العربي بالكشيدة (ـ) بين الحروف المتصلة ليطابق عرض العمود تماماً
+        function applyArabicKashidaJustify(text, targetWidth, fontSpec) {
+            const clean = text.trim();
+            if (!clean || targetWidth <= 0) return clean;
+
+            const currentWidth = measurePoetryTextWidth(clean, fontSpec);
+            const diff = targetWidth - currentWidth;
+            if (diff <= 1.5) return clean;
+
+            const tatweelWidth = measurePoetryTextWidth('ـ', fontSpec);
+            if (tatweelWidth <= 0) return clean;
+
+            // الحروف التي لا تتصل بما بعدها (أ إ آ ا د ذ ر ز و ؤ ء ة ى)
+            const nonConnectingAfter = new Set(['ا', 'أ', 'إ', 'آ', 'د', 'ذ', 'ر', 'ز', 'و', 'ؤ', 'ء', 'ة', 'ى']);
+            const arabicLetter = /[\u0621-\u064A]/;
+            const diacritic = /[\u064B-\u065F\u0670]/;
+
+            // إيجاد جميع مواضع الوصل الصالحة داخل الكلمات
+            const chars = Array.from(clean);
+            const slots = [];
+            for (let i = 0; i < chars.length - 1; i++) {
+                const ch = chars[i];
+                if (!arabicLetter.test(ch) || nonConnectingAfter.has(ch)) continue;
+
+                let nextIdx = i + 1;
+                while (nextIdx < chars.length && diacritic.test(chars[nextIdx])) {
+                    nextIdx++;
+                }
+                if (nextIdx < chars.length && arabicLetter.test(chars[nextIdx])) {
+                    slots.push(nextIdx - 1);
+                }
+            }
+
+            if (slots.length === 0) return clean;
+
+            let tatweelsNeeded = Math.round(diff / tatweelWidth);
+            if (tatweelsNeeded <= 0) return clean;
+
+            // توزيع الكشيدات بانتظام على مواضع الوصل المتاحة
+            const counts = new Array(slots.length).fill(0);
+            const reversedOrder = [...Array(slots.length).keys()].reverse();
+            for (let k = 0; k < tatweelsNeeded; k++) {
+                const slotIdx = reversedOrder[k % reversedOrder.length];
+                counts[slotIdx]++;
+            }
+
+            let result = '';
+            let slotPointer = 0;
+            for (let i = 0; i < chars.length; i++) {
+                result += chars[i];
+                if (slotPointer < slots.length && slots[slotPointer] === i) {
+                    result += 'ـ'.repeat(counts[slotPointer]);
+                    slotPointer++;
+                }
+            }
+            return result;
+        }
+
+        function formatQuatrainSegmentWords(text, isFinal = false) {
+            const extraClasses = isFinal ? ' qafiya-final' : '';
+            return `<span class="quatrain-segment${extraClasses}" data-raw="${text.trim()}">${text.trim()}</span>`;
+        }
+
+        function balanceQuatrainColumnsWithKashida() {
+            const container = document.getElementById('verses-container');
+            if (!container || !container.classList.contains('quatrain-mode')) return;
+
+            const rows = Array.from(container.querySelectorAll('.quatrain-row'));
+            if (rows.length === 0) return;
+
+            // إعادة ضبط عرض الأعمدة واستعادة النص الأصلي قبل القياس
+            for (let c = 0; c < 4; c++) {
+                container.style.removeProperty(`--q-col-${c}`);
+            }
+
+            rows.forEach(row => {
+                row.querySelectorAll('.quatrain-segment').forEach(seg => {
+                    seg.style.width = 'auto';
+                    seg.textContent = seg.dataset.raw;
+                });
+            });
+
+            void container.offsetWidth;
+
+            const sampleSeg = rows[0].querySelector('.quatrain-segment');
+            if (!sampleSeg) return;
+            const computed = window.getComputedStyle(sampleSeg);
+            const fontSpec = `${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`;
+
+            // حساب أقصى عرض فعلي لأطول مقطع في كل عمود من الأعمدة الأربعة
+            const maxColWidths = [0, 0, 0, 0];
+            rows.forEach(row => {
+                const segs = row.querySelectorAll('.quatrain-segment');
+                segs.forEach((seg, colIdx) => {
+                    const domWidth = seg.getBoundingClientRect().width;
+                    const colFont = colIdx === 3
+                        ? `700 ${computed.fontSize} ${computed.fontFamily}`
+                        : fontSpec;
+                    const canvasWidth = measurePoetryTextWidth(seg.dataset.raw, colFont);
+                    const w = Math.max(domWidth, canvasWidth);
+                    if (w > maxColWidths[colIdx]) {
+                        maxColWidths[colIdx] = Math.ceil(w);
+                    }
+                });
+            });
+
+            // تثبيت عرض كل عمود وتطبيق التطويل العربي الدقيق ليطابق العرض الكامل للعمود
+            for (let c = 0; c < 4; c++) {
+                if (maxColWidths[c] > 0) {
+                    container.style.setProperty(`--q-col-${c}`, `${maxColWidths[c]}px`);
+                }
+            }
+
+            rows.forEach(row => {
+                const segs = row.querySelectorAll('.quatrain-segment');
+                segs.forEach((seg, colIdx) => {
+                    seg.style.width = '100%';
+                    const colFont = colIdx === 3
+                        ? `700 ${computed.fontSize} ${computed.fontFamily}`
+                        : fontSpec;
+                    let justified = applyArabicKashidaJustify(seg.dataset.raw, maxColWidths[colIdx], colFont);
+                    seg.textContent = justified;
+
+                    let guard = 0;
+                    while (seg.scrollWidth > maxColWidths[colIdx] + 0.5 && justified.includes('ـ') && guard < 30) {
+                        justified = justified.replace('ـ', '');
+                        seg.textContent = justified;
+                        guard++;
+                    }
+                });
+            });
+        }
+
         function renderPoemVerses() {
             if (!state.currentPoem) return;
             const container = document.getElementById('verses-container');
-            
+            const isQuatrain = state.currentPoem.layout === 'quatrain' || state.currentPoem.verses[0]?.length === 4;
+
+            container.classList.toggle('quatrain-mode', isQuatrain);
+            container.classList.add('space-y-1');
+
             // تحديث متغير حجم الخط المتجاوب عند استخدام أزرار التكبير والتصغير اليدوية
             if (state.fontScaleOffset !== 0) {
-                const minRem = (0.88 + state.fontScaleOffset * 0.03).toFixed(2);
-                const vwVal = (2.1 + state.fontScaleOffset * 0.12).toFixed(2);
-                const maxRem = (1.55 + state.fontScaleOffset * 0.08).toFixed(2);
+                const baseMin = isQuatrain ? 0.84 : 0.88;
+                const baseVw = isQuatrain ? 1.9 : 2.1;
+                const baseMax = isQuatrain ? 1.45 : 1.55;
+                const minRem = (baseMin + state.fontScaleOffset * 0.03).toFixed(2);
+                const vwVal = (baseVw + state.fontScaleOffset * 0.12).toFixed(2);
+                const maxRem = (baseMax + state.fontScaleOffset * 0.08).toFixed(2);
                 container.style.setProperty('--poem-font-size', `clamp(${minRem}rem, ${vwVal}vw, ${maxRem}rem)`);
             } else {
                 container.style.removeProperty('--poem-font-size');
@@ -1080,6 +1480,22 @@
             container.innerHTML = state.currentPoem.verses.map((verse, idx) => {
                 const verseNum = idx + 1;
                 const showNum = state.numberingMode === 'all' || (state.numberingMode === 'every5' && verseNum % 5 === 0);
+
+                if (isQuatrain) {
+                    return `
+                        <div onclick="openVerseModal(${idx})" class="verse-row quatrain-row text-ink dark:text-night-ink group">
+                            ${showNum ? `<span class="verse-num-badge">${verseNum}</span>` : ''}
+                            ${formatQuatrainSegmentWords(verse[0])}
+                            <span class="quatrain-dot">•</span>
+                            ${formatQuatrainSegmentWords(verse[1])}
+                            <span class="verse-separator">❖</span>
+                            ${formatQuatrainSegmentWords(verse[2])}
+                            <span class="quatrain-dot">•</span>
+                            ${formatQuatrainSegmentWords(verse[3], true)}
+                        </div>
+                    `;
+                }
+
                 return `
                     <div onclick="openVerseModal(${idx})" class="verse-row group">
                         ${showNum ? `<span class="verse-num-badge">${verseNum}</span>` : ''}
@@ -1089,26 +1505,37 @@
                     </div>
                 `;
             }).join('');
+
+            if (isQuatrain) {
+                requestAnimationFrame(() => balanceQuatrainColumnsWithKashida());
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => balanceQuatrainColumnsWithKashida());
+                }
+            }
         }
 
         // =====================================================================
-        // أدوات القارئ والنسخ وبطاقة البيت
+        // أدوات القارئ والنسخ وبطاقة البيت ومعاني الكلمات
         // =====================================================================
         function changeFontSize(delta) {
             state.fontScaleOffset = Math.min(8, Math.max(-4, state.fontScaleOffset + delta));
             renderPoemVerses();
         }
 
-        function toggleVerseNumbers() {
-            const modes = ['every5', 'all', 'none'];
+        function updateNumberingButtonLabel() {
             const labels = {
                 'every5': 'ترقيم الأبيات: كل 5 أبيات',
                 'all': 'ترقيم الأبيات: الكل',
                 'none': 'ترقيم الأبيات: مخفي'
             };
+            document.getElementById('toggle-numbers-btn').textContent = labels[state.numberingMode];
+        }
+
+        function toggleVerseNumbers() {
+            const modes = ['every5', 'all', 'none'];
             const nextIdx = (modes.indexOf(state.numberingMode) + 1) % modes.length;
             state.numberingMode = modes[nextIdx];
-            document.getElementById('toggle-numbers-btn').textContent = labels[state.numberingMode];
+            updateNumberingButtonLabel();
             renderPoemVerses();
         }
 
@@ -1126,8 +1553,8 @@
         function copyFullPoem() {
             if (!state.currentPoem) return;
             const poet = poetsData.find(p => p.id === state.currentPoem.poetId);
-            // تنسيق كل بيت بحيث يكون الصدر في سطر والعجز في السطر الذي يليه مباشرة مع سطر فارغ بين الأبيات
-            const versesText = state.currentPoem.verses.map(v => `${v[0]}\n${v[1]}`).join('\n\n');
+            // تنسيق كل بيت أو رباعية بحيث يكون كل شطر في سطر مستقل مع سطر فارغ بين المقاطع
+            const versesText = state.currentPoem.verses.map(v => v.join('\n')).join('\n\n');
             const fullText = `${state.currentPoem.title}\nلـ ${poet ? poet.fullName : ''}\n\n${versesText}\n\n— من ديوان الباكري`;
             
             copyTextFallback(fullText);
@@ -1153,11 +1580,21 @@
 
             rows.forEach(row => {
                 if (range.intersectsNode(row)) {
+                    if (row.classList.contains('quatrain-row')) {
+                        const qSegments = Array.from(row.querySelectorAll('.quatrain-segment'))
+                            .filter(s => range.intersectsNode(s))
+                            .map(s => (s.dataset.raw || s.textContent).trim())
+                            .filter(Boolean);
+                        if (qSegments.length > 0) {
+                            formattedVerses.push(qSegments.join('\n'));
+                        }
+                        return;
+                    }
+
                     const shatrs = row.querySelectorAll('.shatr');
                     const lines = [];
                     shatrs.forEach(shatr => {
                         if (range.intersectsNode(shatr)) {
-                            // جمع كلمات الشطر المتداخلة مع التحديد بمسافات طبيعية
                             const words = Array.from(shatr.querySelectorAll('.shatr-word'))
                                 .filter(w => range.intersectsNode(w))
                                 .map(w => w.textContent.trim())
@@ -1183,20 +1620,81 @@
             if (!state.currentPoem) return;
             const verse = state.currentPoem.verses[verseIndex];
             const poet = poetsData.find(p => p.id === state.currentPoem.poetId);
+            const isQuatrain = state.currentPoem.layout === 'quatrain' || verse.length === 4;
+            const verseMeanings = (state.currentPoem.meanings && state.currentPoem.meanings[verseIndex]) || [];
 
             state.selectedVerseForCard = {
-                sadr: verse[0],
-                ajuz: verse[1],
-                poetName: poet ? poet.fullName : 'شاعر من الأسرة'
+                lines: verse,
+                isQuatrain: isQuatrain,
+                poetName: poet ? poet.fullName : 'شاعر من الأسرة',
+                meanings: verseMeanings
             };
 
-            document.getElementById('card-sadr').textContent = verse[0];
-            document.getElementById('card-ajuz').textContent = verse[1];
+            document.getElementById('modal-card-title').textContent = 'خيارات البيت';
+            document.getElementById('modal-copy-btn').textContent = 'نسخ نص البيت منسقاً للمشاركة';
+
+            const linesContainer = document.getElementById('card-lines-container');
+            if (isQuatrain && verse.length >= 4) {
+                linesContainer.innerHTML = `
+                    <p class="flex items-center justify-center gap-6 sm:gap-8">
+                        <span>${verse[0]}</span>
+                        <span>${verse[1]}</span>
+                    </p>
+                    <p class="flex items-center justify-center gap-6 sm:gap-8">
+                        <span>${verse[2]}</span>
+                        <span>${verse[3]}</span>
+                    </p>
+                `;
+            } else {
+                linesContainer.innerHTML = verse.map(line => `<p>${line}</p>`).join('');
+            }
             document.getElementById('card-poet').textContent = state.selectedVerseForCard.poetName;
+
+            // تعبئة معاينة البيت ومعاني الكلمات في التبويب الثاني
+            document.getElementById('meanings-verse-preview').innerHTML = isQuatrain && verse.length >= 4
+                ? `<p class="flex items-center justify-center gap-5"><span>${verse[0]}</span><span>${verse[1]}</span></p><p class="flex items-center justify-center gap-5"><span>${verse[2]}</span><span>${verse[3]}</span></p>`
+                : verse.map(line => `<p>${line}</p>`).join('');
+
+            const meaningsContainer = document.getElementById('meanings-list-container');
+            if (verseMeanings.length > 0) {
+                meaningsContainer.innerHTML = verseMeanings.map(item => `
+                    <div class="p-3.5 rounded-2xl bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border flex items-start gap-3">
+                        <span class="px-2.5 py-1 rounded-lg bg-olive text-gold-light font-poetry font-bold text-sm shrink-0">${item.word}</span>
+                        <p class="text-xs sm:text-sm text-ink dark:text-night-ink leading-relaxed pt-0.5">${item.meaning}</p>
+                    </div>
+                `).join('');
+            } else {
+                meaningsContainer.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-sand-light/60 dark:bg-night-bg/60 border border-sand-border dark:border-night-border text-center space-y-1">
+                        <p class="text-sm font-medium text-olive dark:text-gold-light">ألفاظ هذا البيت واضحة وميسّرة</p>
+                        <p class="text-xs text-ink-muted dark:text-night-muted">لا توجد مفردات غريبة تحتاج إلى شرح في هذا الموضع.</p>
+                    </div>
+                `;
+            }
+
+            // فتح التبويب الافتراضي (مشاركة البيت) عند كل نقرة
+            switchVerseModalTab('share');
 
             const modal = document.getElementById('verse-card-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function switchVerseModalTab(tab) {
+            const isShare = tab === 'share';
+            const shareBtn = document.getElementById('tab-share-btn');
+            const meaningsBtn = document.getElementById('tab-meanings-btn');
+            const sharePanel = document.getElementById('modal-share-panel');
+            const meaningsPanel = document.getElementById('modal-meanings-panel');
+
+            const activeClasses = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-olive text-sand-light transition cursor-pointer flex items-center justify-center gap-1.5';
+            const inactiveClasses = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-ink-muted dark:text-night-muted hover:text-ink dark:hover:text-night-ink transition cursor-pointer flex items-center justify-center gap-1.5';
+
+            shareBtn.className = isShare ? activeClasses : inactiveClasses;
+            meaningsBtn.className = !isShare ? activeClasses : inactiveClasses;
+
+            sharePanel.classList.toggle('hidden', !isShare);
+            meaningsPanel.classList.toggle('hidden', isShare);
         }
 
         function closeVerseModal() {
@@ -1207,11 +1705,13 @@
 
         function copySingleVerse() {
             if (!state.selectedVerseForCard) return;
-            const { sadr, ajuz, poetName } = state.selectedVerseForCard;
-            // وضع الصدر في سطر والعجز في السطر التالي مباشرة دون مسافات بادئة
-            const text = `${sadr}\n${ajuz}\n\n— ${poetName} (ديوان الباكري)`;
+            const { lines, isQuatrain, poetName } = state.selectedVerseForCard;
+            const formattedBody = isQuatrain && lines.length >= 4
+                ? `${lines[0]}   ${lines[1]}\n${lines[2]}   ${lines[3]}`
+                : lines.join('\n');
+            const text = `${formattedBody}\n\n— ${poetName} (ديوان الباكري)`;
             copyTextFallback(text);
-            showToast('تم نسخ البيت منسقاً (كل شطر في سطر)');
+            showToast('تم نسخ البيت منسقاً للمشاركة');
             closeVerseModal();
         }
 
@@ -1226,6 +1726,11 @@
 
         // تشغيل التطبيق مباشرة عند التحميل
         window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('resize', () => {
+            if (state.currentPoem && (state.currentPoem.layout === 'quatrain' || state.currentPoem.verses[0]?.length === 4)) {
+                balanceQuatrainColumnsWithKashida();
+            }
+        });
     </script>
 </body>
 </html>
