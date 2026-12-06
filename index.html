@@ -991,7 +991,7 @@
             const grid = document.getElementById('poets-grid');
             grid.innerHTML = poetsData.map(poet => {
                 const count = poemsData.filter(p => p.poetId === poet.id).length;
-                const countText = count > 0 ? `${count} قصيدة` : 'قريباً';
+                const countText = count > 0 ? poemsCountLabel(count) : 'قريباً';
                 return `
                     <a href="#/poet/${encodeURIComponent(poet.id)}" 
                         class="group p-5 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex items-center gap-4 shadow-2xs">
