@@ -2241,6 +2241,9 @@
             return { pages, size, cols, colW, isQ, rowH };
         }
 
+        const _pdfMeas = document.createElement('canvas').getContext('2d');
+        function wOfPdf(t, font) { _pdfMeas.font = font; return _pdfMeas.measureText(t).width; }
+
         function pdfDrawPage(L, items, pageNo, total, poem, poet) {
             const cv = document.createElement('canvas');
             cv.width = Math.round(PDF_W * PDF_K); cv.height = Math.round(PDF_H * PDF_K);
@@ -2287,9 +2290,15 @@
                     let xr = cx + T / 2;
                     v.forEach((seg, i) => {
                         const font = i === 3 ? fb : f;
-                        const text = applyArabicKashidaJustify(seg, L.cols[i], font);
+                        let text = applyArabicKashidaJustify(seg, L.cols[i], font);
+                        for (let g = 0; g < 30 && text.includes('ـ') && wOfPdf(text, font) > L.cols[i] + 0.5; g++) text = text.replace('ـ', '');
                         c.font = font; c.fillStyle = i === 3 ? PDF_C.gold : PDF_C.ink; c.textAlign = 'right';
-                        c.fillText(text, xr, cy);
+                        // كما في الموقع (text-align: justify): ما بقي من العرض بعد التطويل يُوزَّع بين الكلمات
+                        const qw = text.trim().split(/\s+/).filter(Boolean);
+                        const qws = qw.map(w => c.measureText(w).width);
+                        const qgap = qw.length > 1 ? Math.max(0, (L.cols[i] - qws.reduce((a, b) => a + b, 0)) / (qw.length - 1)) : 0;
+                        let qx = xr;
+                        qw.forEach((w, k) => { c.fillText(w, qx, cy); qx -= qws[k] + qgap; });
                         xr -= L.cols[i];
                         if (i < 3) {
                             c.fillStyle = PDF_C.orn;
