@@ -923,7 +923,7 @@
 
         let state = {
             selectedType: 'all',
-            selectedGenre: 'الكل',
+            selectedGenres: [], // لا شيء محدد = عرض كل الأغراض
             searchQuery: '',
             currentPoem: null,
             fontScaleOffset: 0, // إزاحة الحجم بالبكسل عند التكبير أو التصغير اليدوي
@@ -1016,12 +1016,12 @@
         }
 
         function renderGenreFilters() {
-            const genres = ['الكل', 'المدائح النبوية', 'حكمة ووصايا', 'فخر ومدح', 'مناسبات الأسرة', 'رثاء', 'زهد ومناجاة'];
+            const genres = ['المدائح النبوية', 'حكمة ووصايا', 'فخر ومدح', 'مناسبات الأسرة', 'رثاء', 'زهد ومناجاة'];
             const container = document.getElementById('genre-filters');
             container.innerHTML = genres.map(genre => {
-                const active = state.selectedGenre === genre;
+                const active = state.selectedGenres.includes(genre);
                 return `
-                    <button onclick="filterByGenre('${genre}')" 
+                    <button onclick="filterByGenre('${genre}')" aria-pressed="${active}"
                         class="px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition cursor-pointer border ${
                             active 
                             ? 'bg-olive text-sand-light border-olive' 
@@ -1066,7 +1066,7 @@
 
             const filtered = poemsData.filter(poem => {
                 const matchType = state.selectedType === 'all' || poem.type === state.selectedType;
-                const matchGenre = state.selectedGenre === 'الكل' || poem.genre === state.selectedGenre;
+                const matchGenre = state.selectedGenres.length === 0 || state.selectedGenres.includes(poem.genre);
                 
                 const poetObj = poetsData.find(p => p.id === poem.poetId);
                 const normTitle = normalizeArabic(poem.title);
@@ -1086,10 +1086,13 @@
             document.getElementById('total-poems-badge').textContent = poemsCountLabel(filtered.length);
 
             if (filtered.length === 0) {
+                const why = state.searchQuery
+                    ? `لا توجد نتائج مطابقة لعبارة البحث «${state.searchQuery}».`
+                    : 'لا توجد قصائد في هذا التصنيف بعد.';
                 container.innerHTML = `
                     <div class="col-span-full py-12 text-center bg-sand-card dark:bg-night-card rounded-3xl border border-sand-border dark:border-night-border space-y-2">
-                        <p class="text-ink-muted dark:text-night-muted text-sm">لا توجد نتائج مطابقة لعبارة البحث «${state.searchQuery}».</p>
-                        <button onclick="clearSearch()" class="px-4 py-1.5 rounded-full bg-olive text-sand-light text-xs font-medium cursor-pointer">عرض جميع القصائد</button>
+                        <p class="text-ink-muted dark:text-night-muted text-sm">${why}</p>
+                        <button onclick="showAllPoems()" class="px-4 py-1.5 rounded-full bg-olive text-sand-light text-xs font-medium cursor-pointer">عرض جميع القصائد</button>
                     </div>
                 `;
                 return;
@@ -1155,10 +1158,20 @@
             renderPoemsList();
         }
 
+        // الضغط على غرض يحدده، والضغط عليه مرة أخرى يلغيه، ويمكن تحديد أكثر من غرض معاً
         function filterByGenre(genre) {
-            state.selectedGenre = genre;
+            const i = state.selectedGenres.indexOf(genre);
+            if (i >= 0) state.selectedGenres.splice(i, 1);
+            else state.selectedGenres.push(genre);
             renderGenreFilters();
             renderPoemsList();
+        }
+
+        function showAllPoems() {
+            state.selectedGenres = [];
+            renderGenreFilters();
+            clearSearch();
+            filterByType('all');
         }
 
         // =====================================================================
@@ -1347,15 +1360,17 @@
             const bioText = poet.bio ? poet.bio : 'سيتم إضافة النبذة التعريفية للشاعر قريباً بإذن الله.';
 
             document.getElementById('poet-profile-header').innerHTML = `
-                <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-                    <div class="w-18 h-20 rounded-t-full rounded-b-2xl bg-olive text-gold-light border border-gold/40 flex items-center justify-center font-ruqaa text-3xl font-bold shrink-0">
-                        ${poet.shortName.charAt(0)}
+                <div class="space-y-4">
+                    <div class="flex items-center gap-4 sm:gap-5">
+                        <div class="w-16 h-20 rounded-t-full rounded-b-2xl bg-olive text-gold-light border border-gold/40 flex items-center justify-center font-ruqaa text-3xl font-bold shrink-0">
+                            ${poet.shortName.charAt(0)}
+                        </div>
+                        <div class="space-y-1 min-w-0">
+                            <span class="text-xs font-bold text-gold-dark dark:text-gold">${poet.honorific}</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold font-ruqaa text-olive dark:text-gold-light leading-snug">${poet.shortName}</h2>
+                        </div>
                     </div>
-                    <div class="space-y-1.5">
-                        <span class="text-xs font-bold text-gold-dark dark:text-gold">${poet.honorific}</span>
-                        <h2 class="text-3xl font-bold font-ruqaa text-olive dark:text-gold-light">${poet.shortName}</h2>
-                        <p class="text-sm text-ink-muted dark:text-night-muted leading-relaxed max-w-2xl">${bioText}</p>
-                    </div>
+                    <p class="text-sm text-ink-muted dark:text-night-muted leading-relaxed max-w-2xl">${bioText}</p>
                 </div>
             `;
 
