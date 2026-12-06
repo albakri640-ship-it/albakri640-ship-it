@@ -1626,8 +1626,9 @@
                 `;
             }).join('');
 
-            const paint = (level) => {
-                const v = verseFontVar(isQuatrain, level);
+            const baseClamp = isQuatrain ? 'clamp(0.84rem, 1.9vw, 1.45rem)' : 'clamp(0.88rem, 2.1vw, 1.55rem)';
+            const paint = (level, shrink) => {
+                const v = shrink ? `calc(${baseClamp} * ${shrink})` : verseFontVar(isQuatrain, level);
                 if (v) container.style.setProperty('--poem-font-size', v);
                 else container.style.removeProperty('--poem-font-size');
                 container.innerHTML = html;
@@ -1640,10 +1641,22 @@
                 paint(level);
                 if (!versesOverflow(container, isQuatrain)) { fit = level; break; }
             }
-            // الحجم الافتراضي لا يُصغَّر تلقائياً أبداً؛ الحارس يمنع التكبير فقط
+            // إن لم يتسع الحجم الافتراضي نفسه (خط النظام كبير أو شاشة ضيقة) نصغّره بقدر الحاجة فقط
+            let shrink = 0;
+            if (fit < 0) {
+                paint(0);
+                if (versesOverflow(container, isQuatrain)) {
+                    shrink = 0.5;
+                    for (let f = 0.96; f >= 0.5; f -= 0.04) {
+                        paint(0, f.toFixed(2));
+                        if (!versesOverflow(container, isQuatrain)) { shrink = f.toFixed(2); break; }
+                    }
+                }
+            }
             fit = Math.max(fit, 0);
-            const effective = Math.min(state.fontScaleOffset, fit);
-            paint(effective);
+            const effective = shrink ? 0 : Math.min(state.fontScaleOffset, fit);
+            paint(effective, shrink || 0);
+            state.fontShrunk = !!shrink;
             state.fontEffective = effective;
             state.fontFit = fit;
             updateFontButtons();
@@ -1697,8 +1710,8 @@
             const minus = document.getElementById('font-minus-btn');
             const plus = document.getElementById('font-plus-btn');
             if (!minus || !plus) return;
-            const atMin = state.fontEffective <= FONT_MIN;
-            const atMax = state.fontEffective >= Math.min(FONT_MAX, state.fontFit);
+            const atMin = state.fontShrunk || state.fontEffective <= FONT_MIN;
+            const atMax = state.fontShrunk || state.fontEffective >= Math.min(FONT_MAX, state.fontFit);
             [[minus, atMin], [plus, atMax]].forEach(([btn, off]) => {
                 btn.disabled = off;
                 btn.classList.toggle('opacity-40', off);
