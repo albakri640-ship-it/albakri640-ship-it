@@ -4,6 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ديوان الباكري | قصائد أسرة الباكري</title>
+    <script>
+        try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+    </script>
+
+    <!-- الوصف الذي يظهر عند مشاركة الرابط ونتائج البحث -->
+    <meta name="description" content="أرشيف رقمي لقصائد شعراء أسرة الباكري، يُقرأ ويُشارك.">
+    <meta name="theme-color" content="#2B3D2C">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_SA">
+    <meta property="og:title" content="ديوان الباكري | قصائد أسرة الباكري">
+    <meta property="og:description" content="أرشيف رقمي لقصائد شعراء أسرة الباكري، يُقرأ ويُشارك.">
+    <meta name="twitter:card" content="summary">
+
+    <!-- أيقونة التبويب: الريشة الذهبية على خلفية زيتونية -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B3D2C'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='13' fill='none' stroke='%23B58E58' stroke-width='2'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%23CFAF7E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8L2 22M17.5 15H9'/%3E%3C/g%3E%3C/svg%3E">
     
     <!-- استيراد الخطوط العربية المعتمدة: Aref Ruqaa للشعار، Amiri للشعر، Tajawal للواجهة -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -297,12 +312,6 @@
                     </div>
                 </div>
 
-                <!-- قائمة التنقل الوسطى -->
-                <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
-                    <button onclick="showHomeView()" class="px-4 py-1.5 rounded-full bg-olive text-sand-light transition cursor-pointer">الرئيسية</button>
-                    <button onclick="scrollToSection('poems-archive-section')" class="px-3.5 py-1.5 rounded-full text-ink dark:text-night-ink hover:bg-gold/15 transition cursor-pointer">القصائد</button>
-                </nav>
-
                 <!-- شريط البحث الفوري الذكي -->
                 <div class="hidden md:flex flex-1 max-w-sm relative">
                     <div class="relative w-full">
@@ -444,7 +453,7 @@
                             <div class="flex items-center gap-2.5">
                                 <span class="w-1.5 h-6 rounded-full bg-olive dark:bg-gold"></span>
                                 <h3 class="text-2xl font-bold font-ruqaa text-olive dark:text-gold-light">القصائد</h3>
-                                <span id="total-poems-badge" class="px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold-light text-xs font-bold">3 قصيدة</span>
+                                <span id="total-poems-badge" class="px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold-light text-xs font-bold">3 قصائد</span>
                             </div>
 
                             <!-- فلاتر النوع -->
@@ -922,6 +931,7 @@
         function toggleDarkMode() {
             const html = document.documentElement;
             const isDark = html.classList.toggle('dark');
+            try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) {}
             document.getElementById('sun-icon').classList.toggle('hidden', !isDark);
             document.getElementById('moon-icon').classList.toggle('hidden', isDark);
         }
@@ -937,7 +947,24 @@
         // =====================================================================
         // تهيئة وعرض الواجهة الرئيسية
         // =====================================================================
+        function syncThemeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('sun-icon').classList.toggle('hidden', !isDark);
+            document.getElementById('moon-icon').classList.toggle('hidden', isDark);
+        }
+
+        // صيغة العدد العربية الصحيحة
+        function arCount(n, one, two, few, many) {
+            if (n === 0) return `لا ${few}`;
+            if (n === 1) return one;
+            if (n === 2) return two;
+            return n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+        }
+        function poemsCountLabel(n) { return arCount(n, 'قصيدة واحدة', 'قصيدتان', 'قصائد', 'قصيدة'); }
+        function versesCountLabel(n) { return arCount(n, 'بيت واحد', 'بيتان', 'أبيات', 'بيتاً'); }
+
         function initApp() {
+            syncThemeIcons();
             renderPoetsGrid();
             renderGenreFilters();
             renderPoemsList();
@@ -1040,7 +1067,7 @@
                 return matchType && matchGenre && matchSearch;
             });
 
-            document.getElementById('total-poems-badge').textContent = `${filtered.length} قصيدة`;
+            document.getElementById('total-poems-badge').textContent = poemsCountLabel(filtered.length);
 
             if (filtered.length === 0) {
                 container.innerHTML = `
@@ -1066,7 +1093,7 @@
                     }
                 }
 
-                const countLabel = `${poem.verses.length} بيتاً`;
+                const countLabel = versesCountLabel(poem.verses.length);
                 const snippetHint = 'بيت مطابق للبحث:';
 
                 return `
@@ -1326,7 +1353,7 @@
             } else {
                 listEl.innerHTML = poetPoems.map(poem => {
                     const isQuatrain = poem.layout === 'quatrain';
-                    const countLabel = `${poem.verses.length} بيتاً`;
+                    const countLabel = versesCountLabel(poem.verses.length);
                     const previewLine = isQuatrain ? poem.verses[0].join(' .. ') : `${poem.verses[0][0]} .. ${poem.verses[0][1]}`;
                     return `
                         <div onclick="openPoemReader(${poem.id})" class="p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer">
