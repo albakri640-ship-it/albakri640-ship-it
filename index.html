@@ -282,13 +282,18 @@
         }
 
         /* انتقال المظهر الليلي/النهاري بنعومة */
-        /* الكشف الدائري: نوقف التمازج الافتراضي ونترك المظهر الجديد يتسع فوق القديم */
+        /* الكشف الدائري بحافة ناعمة متدرجة: نوقف التمازج الافتراضي ونكشف المظهر الجديد بقناع شعاعي */
+        @property --reveal-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
         ::view-transition-old(root), ::view-transition-new(root) {
             animation: none;
             mix-blend-mode: normal;
         }
         ::view-transition-old(root) { z-index: 1; }
-        ::view-transition-new(root) { z-index: 2; }
+        ::view-transition-new(root) {
+            z-index: 2;
+            -webkit-mask-image: radial-gradient(circle at var(--reveal-x, 50%) var(--reveal-y, 0px), #000 calc(var(--reveal-r) - 220px), transparent var(--reveal-r));
+            mask-image: radial-gradient(circle at var(--reveal-x, 50%) var(--reveal-y, 0px), #000 calc(var(--reveal-r) - 220px), transparent var(--reveal-r));
+        }
         .theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
             transition: background-color 0.65s ease-in-out, color 0.65s ease-in-out, border-color 0.65s ease-in-out, fill 0.65s ease-in-out, stroke 0.65s ease-in-out, box-shadow 0.65s ease-in-out !important;
         }
@@ -1096,12 +1101,17 @@
                 const x = r0 ? r0.left + r0.width / 2 : window.innerWidth / 2;
                 const y = r0 ? r0.top + r0.height / 2 : 0;
                 const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                const feather = 220;   // عرض الحافة الناعمة بالبكسل
+                html.style.setProperty('--reveal-x', x + 'px');
+                html.style.setProperty('--reveal-y', y + 'px');
                 const vt = document.startViewTransition(apply);
                 vt.ready.then(() => {
-                    html.animate(
-                        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-                        { duration: 750, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
-                    );
+                    const opts = { duration: 1300, easing: 'cubic-bezier(0.4, 0, 0.25, 1)', fill: 'forwards' };
+                    // حركة وهمية على الطبقة الجديدة تُبقي الانتقال حياً طوال مدة الكشف
+                    const keep = html.animate({ opacity: [1, 1] }, { ...opts, easing: 'linear', pseudoElement: '::view-transition-new(root)' });
+                    const grow = html.animate({ '--reveal-r': ['0px', (radius + feather) + 'px'] }, opts);
+                    const clean = () => { try { grow.cancel(); } catch (e) {} };
+                    keep.finished.then(clean, clean);
                 }).catch(() => {});
                 return;
             }
