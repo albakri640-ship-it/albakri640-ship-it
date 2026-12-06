@@ -29,13 +29,10 @@
     <!-- أيقونة التبويب: الريشة الذهبية على خلفية زيتونية -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B3D2C'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='13' fill='none' stroke='%23B58E58' stroke-width='2'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%23CFAF7E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8L2 22M17.5 15H9'/%3E%3C/g%3E%3C/svg%3E">
     
-    <!-- استيراد الخطوط العربية المعتمدة: Aref Ruqaa للشعار، Amiri للشعر، Tajawal للواجهة -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-    
-    <!-- تحميل Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- الخطوط والتنسيق محفوظة داخل المشروع (مجلدا fonts و vendor) فلا يعتمد الموقع على الإنترنت لعرض شكله -->
+    <link rel="preload" href="fonts/amiri-regular.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="fonts/aref-ruqaa-bold.woff" as="font" type="font/woff" crossorigin>
+    <script src="vendor/tailwind-3.4.17.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -81,6 +78,14 @@
     </script>
 
     <style>
+        @font-face { font-family: 'Amiri'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/amiri-regular.woff') format('woff'); }
+        @font-face { font-family: 'Amiri'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/amiri-bold.woff') format('woff'); }
+        @font-face { font-family: 'Aref Ruqaa'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/aref-ruqaa-regular.woff') format('woff'); }
+        @font-face { font-family: 'Aref Ruqaa'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/aref-ruqaa-bold.woff') format('woff'); }
+        @font-face { font-family: 'Tajawal'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/tajawal-regular.woff') format('woff'); }
+        @font-face { font-family: 'Tajawal'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/tajawal-medium.woff') format('woff'); }
+        @font-face { font-family: 'Tajawal'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/tajawal-bold.woff') format('woff'); }
+
         body {
             transition: background-color 0.3s ease, color 0.3s ease;
         }
