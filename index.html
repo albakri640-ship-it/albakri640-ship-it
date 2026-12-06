@@ -282,12 +282,8 @@
         }
 
         /* انتقال المظهر الليلي/النهاري بنعومة */
-        ::view-transition-old(root), ::view-transition-new(root) {
-            animation-duration: 0.5s;
-            animation-timing-function: ease-in-out;
-        }
         .theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
-            transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, fill 0.5s ease, stroke 0.5s ease, box-shadow 0.5s ease !important;
+            transition: background-color 0.65s ease-in-out, color 0.65s ease-in-out, border-color 0.65s ease-in-out, fill 0.65s ease-in-out, stroke 0.65s ease-in-out, box-shadow 0.65s ease-in-out !important;
         }
 
         /* خلفية صافية وناعمة متسقة مع بطاقات المحتوى */
@@ -1085,14 +1081,11 @@
             };
             const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduce) { apply(); return; }
-            // انتقال ناعم: تمازج تدريجي بين المظهرين (المتصفحات الحديثة)، وإلا تدرّج الألوان على كل العناصر
-            if (document.startViewTransition) {
-                document.startViewTransition(apply);
-            } else {
-                html.classList.add('theme-fade');
-                apply();
-                setTimeout(() => html.classList.remove('theme-fade'), 600);
-            }
+            // تدرّج ناعم في الألوان على كل العناصر معاً (بدون وميض أو تمازج صور)
+            html.classList.add('theme-fade');
+            apply();
+            clearTimeout(window._themeFadeTimer);
+            window._themeFadeTimer = setTimeout(() => html.classList.remove('theme-fade'), 800);
         }
 
         function scrollToSection(id) {
