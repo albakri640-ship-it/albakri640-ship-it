@@ -655,9 +655,9 @@
                     <div id="card-poet" class="sc-poet"></div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <button id="share-image-btn" onclick="shareVerseImage()" class="py-3 px-4 rounded-xl bg-olive hover:bg-olive-light text-sand-light border border-gold/30 text-sm font-medium transition cursor-pointer">مشاركة</button>
-                    <button onclick="copyVerseImage()" class="py-3 px-4 rounded-xl bg-sand-light dark:bg-night-bg hover:bg-gold/10 text-olive dark:text-gold-light border border-gold/40 text-sm font-medium transition cursor-pointer">نسخ كصورة</button>
+                <div id="share-actions" class="grid grid-cols-2 gap-2">
+                    <button onclick="downloadVerseImage()" class="py-3 px-4 rounded-xl bg-olive hover:bg-olive-light text-sand-light border border-gold/30 text-sm font-medium transition cursor-pointer">تنزيل كصورة</button>
+                    <button id="share-image-btn" onclick="shareVerseImage()" class="py-3 px-4 rounded-xl bg-sand-light dark:bg-night-bg hover:bg-gold/10 text-olive dark:text-gold-light border border-gold/40 text-sm font-medium transition cursor-pointer">مشاركة</button>
                 </div>
                 <button onclick="copySingleVerse()" id="modal-copy-btn" class="w-full text-xs text-ink-muted dark:text-night-muted hover:text-olive dark:hover:text-gold-light hover:underline transition cursor-pointer">نسخ النص فقط</button>
             </div>
@@ -2003,7 +2003,10 @@
             document.getElementById('theme-day-btn').className = theme === 'day' ? on : off;
             document.getElementById('theme-night-btn').className = theme === 'night' ? on : off;
 
-            document.getElementById('share-image-btn').textContent = canShareImageFiles() ? 'مشاركة' : 'تنزيل كصورة';
+            // زر المشاركة (قائمة الجوال) يظهر فقط حيث يدعمها المتصفح، وإلا يبقى التنزيل وحده
+            const canShare = canShareImageFiles();
+            document.getElementById('share-image-btn').classList.toggle('hidden', !canShare);
+            document.getElementById('share-actions').classList.toggle('grid-cols-2', canShare);
         }
 
         function canShareImageFiles() {
@@ -2092,6 +2095,13 @@
             setTimeout(() => URL.revokeObjectURL(url), 2000);
         }
 
+        async function downloadVerseImage() {
+            const blob = await buildShareBlob();
+            if (!blob) return;
+            downloadBlob(blob, 'verse-card.png');
+            showToast('تم تنزيل صورة البطاقة');
+        }
+
         async function shareVerseImage() {
             const blob = await buildShareBlob();
             if (!blob) return;
@@ -2102,20 +2112,6 @@
             }
             downloadBlob(blob, 'verse-card.png');
             showToast('تم تنزيل صورة البطاقة');
-        }
-
-        async function copyVerseImage() {
-            if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
-                try {
-                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': buildShareBlob() })]);
-                    showToast('تم نسخ البطاقة كصورة');
-                    return;
-                } catch (e) {}
-            }
-            const blob = await buildShareBlob();
-            if (!blob) return;
-            downloadBlob(blob, 'verse-card.png');
-            showToast('تعذّر النسخ، تم تنزيل الصورة بدلاً منه');
         }
 
         function showToast(msg) {
