@@ -576,6 +576,10 @@
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                                 <span>نسخ الرابط</span>
                             </button>
+                            <button id="pdf-btn" onclick="downloadPoemPdf()" title="تحميل القصيدة كملف PDF" class="px-4 py-1.5 rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4"/></svg>
+                                <span>تحميل PDF</span>
+                            </button>
                             <button onclick="copyFullPoem()" class="px-4 py-1.5 rounded-full bg-olive hover:bg-olive-light text-sand-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
                             <svg class="w-3.5 h-3.5 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
                             <span>نسخ القصيدة كاملة</span>
@@ -2112,6 +2116,284 @@
             }
             downloadBlob(blob, 'verse-card.png');
             showToast('تم تنزيل صورة البطاقة');
+        }
+
+        // =====================================================================
+        // تحميل القصيدة كملف PDF: تُرسم صفحات A4 على canvas ثم تُجمع في ملف PDF (بدون مكتبات خارجية)
+        // =====================================================================
+        const PDF_W = 794, PDF_H = 1123, PDF_K = 2.0833;   // 794×1123 وحدة = A4 بدقة 200 نقطة/بوصة
+        const PDF_M = 61, PDF_TOP = 66, PDF_BOTTOM = PDF_H - 78, PDF_END_H = 84;
+        const PDF_C = { olive: '#2B3D2C', gold: '#8E6B3B', orn: '#B58E58', rule: '#D8C7A6', ink: '#1c1a17', muted: '#8a8378', sub: '#4a463f' };
+
+        function pdfWrap(ctx, text, font, maxW) {
+            ctx.font = font;
+            const lines = []; let cur = '';
+            text.trim().split(/\s+/).filter(Boolean).forEach(w => {
+                const t = cur ? cur + ' ' + w : w;
+                if (!cur || ctx.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; }
+            });
+            if (cur) lines.push(cur);
+            return lines;
+        }
+
+        // ترويسة الصفحة الأولى: تُقاس ثم تُرسم (draw=true) وتُعيد ارتفاعها
+        function pdfHeader(c, y, poem, poet, draw) {
+            const cx = PDF_W / 2, cw = PDF_W - 2 * PDF_M;
+            let h = 0;
+            c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+
+            c.font = '700 20px "Aref Ruqaa", serif';
+            const bw = c.measureText('ديوان الباكري').width;
+            if (draw) {
+                c.fillStyle = PDF_C.gold; c.fillText('ديوان الباكري', cx, y + 14);
+                const L = Math.min(208, (cw - bw - 24) / 2);
+                c.strokeStyle = PDF_C.orn; c.lineWidth = 1; c.beginPath();
+                c.moveTo(cx + bw / 2 + 12, y + 14); c.lineTo(cx + bw / 2 + 12 + L, y + 14);
+                c.moveTo(cx - bw / 2 - 12, y + 14); c.lineTo(cx - bw / 2 - 12 - L, y + 14);
+                c.stroke();
+            }
+            h += 28 + 38;
+
+            if (draw) {
+                c.font = '400 12.7px Tajawal, sans-serif'; c.fillStyle = PDF_C.muted;
+                c.fillText(`${poem.type}  •  ${poem.genre}`, cx, y + h + 8);
+            }
+            h += 16 + 22;
+
+            let tsize = 45;
+            while (tsize > 24) {
+                c.font = `700 ${tsize}px "Aref Ruqaa", serif`;
+                if (c.measureText(poem.title).width <= cw) break;
+                tsize -= 2;
+            }
+            if (draw) { c.fillStyle = PDF_C.olive; c.fillText(poem.title, cx, y + h + 34); }
+            h += 68 + 4;
+
+            if (draw) {
+                c.font = '700 20px Amiri, serif'; c.fillStyle = PDF_C.gold;
+                c.fillText(poet ? poet.fullName : '', cx, y + h + 12);
+            }
+            h += 28;
+
+            if (poem.occasion) {
+                const boxW = 567;
+                const lines = pdfWrap(c, poem.occasion, '400 15.3px Amiri, serif', boxW - 46);
+                const boxH = 16 + 20 + lines.length * 29 + 14;
+                h += 26;
+                if (draw) {
+                    c.strokeStyle = PDF_C.rule; c.lineWidth = 1; c.beginPath();
+                    c.moveTo(cx - boxW / 2, y + h); c.lineTo(cx + boxW / 2, y + h);
+                    c.moveTo(cx - boxW / 2, y + h + boxH); c.lineTo(cx + boxW / 2, y + h + boxH);
+                    c.stroke();
+                    c.font = '700 12px Tajawal, sans-serif'; c.fillStyle = PDF_C.olive;
+                    c.fillText('نبذة عن القصيدة', cx, y + h + 24);
+                    c.font = '400 15.3px Amiri, serif'; c.fillStyle = PDF_C.sub;
+                    lines.forEach((ln, i) => c.fillText(ln, cx, y + h + 16 + 20 + 14 + i * 29));
+                }
+                h += boxH + 30;
+            } else {
+                h += 22;
+            }
+            return h;
+        }
+
+        function pdfLayout(poem, poet) {
+            const meas = document.createElement('canvas').getContext('2d');
+            meas.direction = 'rtl';
+            const isQ = poem.layout === 'quatrain' || poem.verses[0]?.length === 4;
+            const AV = PDF_W - 2 * PDF_M - 48;
+            const fam = 'Amiri, serif';
+            const wOf = (t, f) => { meas.font = f; return meas.measureText(t.trim()).width; };
+
+            // أكبر حجم يتسع فيه أطول شطر (أو أعرض عمود في الرباعيات)
+            let size = 21, cols = [0, 0, 0, 0], colW = 0;
+            for (; size >= 11; size -= 0.5) {
+                const f = `400 ${size}px ${fam}`, fb = `700 ${size}px ${fam}`;
+                if (isQ) {
+                    cols = [0, 0, 0, 0];
+                    poem.verses.forEach(v => v.forEach((s, i) => { cols[i] = Math.max(cols[i], wOf(s, i === 3 ? fb : f)); }));
+                    if (cols.reduce((a, b) => a + b, 0) + 3 * (size * 0.7 + 20) <= AV) break;
+                } else {
+                    let mx = 0;
+                    poem.verses.forEach(v => v.forEach(s => { mx = Math.max(mx, wOf(s, f)); }));
+                    colW = (AV - (size * 0.72 + 44)) / 2;
+                    if (mx <= colW) break;
+                }
+            }
+            size = Math.max(size, 11);
+
+            const rowH = size * 2.15 + 10;
+            const headerH = pdfHeader(meas, 0, poem, poet, false);
+            const n = poem.verses.length;
+            const pages = [[]];
+            let y = PDF_TOP;
+            const place = (item) => {
+                if (y + item.h > PDF_BOTTOM) { pages.push([]); y = PDF_TOP; }
+                item.y = y; pages[pages.length - 1].push(item); y += item.h;
+            };
+            place({ type: 'header', h: headerH });
+            poem.verses.forEach((v, i) => {
+                // آخر بيتين يبقيان مع الخاتمة ولا تنفرد الخاتمة بصفحة
+                if (n >= 2 && i === n - 2 && y + 2 * rowH + PDF_END_H > PDF_BOTTOM) { pages.push([]); y = PDF_TOP; }
+                place({ type: 'row', idx: i, verse: v, h: rowH });
+            });
+            place({ type: 'end', h: PDF_END_H });
+            return { pages, size, cols, colW, isQ, rowH };
+        }
+
+        function pdfDrawPage(L, items, pageNo, total, poem, poet) {
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(PDF_W * PDF_K); cv.height = Math.round(PDF_H * PDF_K);
+            const c = cv.getContext('2d');
+            c.scale(PDF_K, PDF_K);
+            c.fillStyle = '#ffffff'; c.fillRect(0, 0, PDF_W, PDF_H);
+            c.direction = 'rtl'; c.textBaseline = 'middle';
+            const cx = PDF_W / 2, size = L.size;
+            const diamond = (x, y, r) => {
+                c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath(); c.fill();
+            };
+
+            items.forEach(it => {
+                if (it.type === 'header') { pdfHeader(c, it.y, poem, poet, true); return; }
+
+                if (it.type === 'end') {
+                    const ey = it.y + 26;
+                    c.fillStyle = PDF_C.orn; c.strokeStyle = PDF_C.rule; c.lineWidth = 1;
+                    diamond(cx, ey, 4);
+                    c.beginPath(); c.moveTo(cx - 14, ey); c.lineTo(cx - 14 - 120, ey); c.moveTo(cx + 14, ey); c.lineTo(cx + 14 + 120, ey); c.stroke();
+                    c.textAlign = 'center';
+                    c.font = '700 17px Amiri, serif'; c.fillStyle = PDF_C.gold;
+                    c.fillText(poet ? poet.fullName : '', cx, ey + 26);
+                    c.font = '400 11.3px Tajawal, sans-serif'; c.fillStyle = PDF_C.muted;
+                    c.fillText('من «ديوان الباكري» · قصائد أسرة الباكري', cx, ey + 48);
+                    return;
+                }
+
+                const cy = it.y + L.rowH / 2, v = it.verse;
+                const f = `400 ${size}px Amiri, serif`, fb = `700 ${size}px Amiri, serif`;
+                c.textAlign = 'right';
+
+                const num = it.idx + 1;
+                if (state.numberingMode === 'all' || (state.numberingMode === 'every5' && num % 5 === 0)) {
+                    c.font = '700 11px Tajawal, sans-serif'; c.fillStyle = PDF_C.orn;
+                    c.direction = 'ltr'; c.textAlign = 'right';
+                    c.fillText(String(num), PDF_W - PDF_M + 2, cy);
+                    c.direction = 'rtl';
+                }
+
+                if (L.isQ) {
+                    const gp = size * 0.7 + 20;
+                    const T = L.cols.reduce((a, b) => a + b, 0) + 3 * gp;
+                    let xr = cx + T / 2;
+                    v.forEach((seg, i) => {
+                        const font = i === 3 ? fb : f;
+                        const text = applyArabicKashidaJustify(seg, L.cols[i], font);
+                        c.font = font; c.fillStyle = i === 3 ? PDF_C.gold : PDF_C.ink; c.textAlign = 'right';
+                        c.fillText(text, xr, cy);
+                        xr -= L.cols[i];
+                        if (i < 3) {
+                            c.fillStyle = PDF_C.orn;
+                            if (i === 1) diamond(xr - gp / 2, cy, size * 0.2);
+                            else { c.beginPath(); c.arc(xr - gp / 2, cy, 2, 0, Math.PI * 2); c.fill(); }
+                            xr -= gp;
+                        }
+                    });
+                    return;
+                }
+
+                // الصدر والعجز: كلمات موزعة بالتساوي على عرض كل عمود (كما في الموقع)
+                const sepW = size * 0.72 + 44, colW = L.colW;
+                const rights = [cx + sepW / 2 + colW, cx - sepW / 2];
+                c.font = f; c.fillStyle = PDF_C.ink;
+                v.forEach((hemi, k) => {
+                    const words = hemi.trim().split(/\s+/).filter(Boolean);
+                    const ws = words.map(w => c.measureText(w).width);
+                    const sum = ws.reduce((a, b) => a + b, 0);
+                    if (words.length === 1) { c.textAlign = 'center'; c.fillText(words[0], rights[k] - colW / 2, cy); c.textAlign = 'right'; return; }
+                    const gap = (colW - sum) / (words.length - 1);
+                    let x = rights[k];
+                    words.forEach((w, i) => { c.fillText(w, x, cy); x -= ws[i] + gap; });
+                });
+                c.fillStyle = PDF_C.orn; diamond(cx, cy, size * 0.2);
+            });
+
+            // تذييل الصفحة: «ديوان الباكري · 1 / 2»
+            const fy = PDF_H - 50;
+            c.font = '400 11.3px Tajawal, sans-serif'; c.fillStyle = PDF_C.gold;
+            c.direction = 'rtl'; c.textAlign = 'center';
+            const brand = 'ديوان الباكري', bw = c.measureText(brand).width;
+            c.fillText(brand, cx + 18, fy);
+            c.direction = 'ltr'; c.textAlign = 'right';
+            c.fillText(`${pageNo} / ${total}`, cx + 18 - bw / 2 - 10, fy);
+            return cv;
+        }
+
+        function buildPdfBlob(pages, title) {
+            const enc = new TextEncoder();
+            const parts = []; const offs = []; let pos = 0;
+            const push = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); pos += b.length; };
+            const begin = (n) => { offs[n] = pos; push(`${n} 0 obj\n`); };
+            const PW = 595.28, PH = 841.89, N = pages.length;
+            const hexTitle = 'FEFF' + Array.from(title).map(ch => ch.codePointAt(0).toString(16).padStart(4, '0')).join('');
+
+            push('%PDF-1.4\n%âãÏÓ\n');
+            begin(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+            begin(2); push(`<< /Type /Pages /Count ${N} /Kids [${pages.map((_, i) => `${6 + 3 * i} 0 R`).join(' ')}] >>\nendobj\n`);
+            begin(3); push(`<< /Title <${hexTitle}> /Author <FEFF0627064406280627064306310649> /Creator (Diwan Al-Bakri) >>\nendobj\n`);
+            pages.forEach((p, i) => {
+                const im = 4 + 3 * i, ct = 5 + 3 * i, pg = 6 + 3 * i;
+                begin(im);
+                push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.data.length} >>\nstream\n`);
+                push(p.data); push('\nendstream\nendobj\n');
+                const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+                begin(ct); push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+                begin(pg); push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>\nendobj\n`);
+            });
+            const total = 3 + 3 * N;
+            const xref = pos;
+            let x = `xref\n0 ${total + 1}\n0000000000 65535 f \n`;
+            for (let n = 1; n <= total; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+            push(x + `trailer\n<< /Size ${total + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+            return new Blob(parts, { type: 'application/pdf' });
+        }
+
+        let pdfBusy = false;
+        async function downloadPoemPdf() {
+            const poem = state.currentPoem;
+            if (!poem || pdfBusy) return;
+            pdfBusy = true;
+            const btn = document.getElementById('pdf-btn');
+            const label = btn ? btn.querySelector('span') : null;
+            if (btn) btn.disabled = true;
+            if (label) label.textContent = 'جارٍ التجهيز…';
+            try {
+                try {
+                    await Promise.all([
+                        document.fonts.load('400 20px Amiri'), document.fonts.load('700 20px Amiri'),
+                        document.fonts.load('700 20px "Aref Ruqaa"'),
+                        document.fonts.load('400 12px Tajawal'), document.fonts.load('700 12px Tajawal')
+                    ]);
+                } catch (e) {}
+                const poet = poetsData.find(p => p.id === poem.poetId);
+                const L = pdfLayout(poem, poet);
+                const total = L.pages.length;
+                const jpgs = [];
+                for (let i = 0; i < total; i++) {
+                    const cv = pdfDrawPage(L, L.pages[i], i + 1, total, poem, poet);
+                    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+                    jpgs.push({ data: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height });
+                    cv.width = cv.height = 0;
+                }
+                const safe = poem.title.replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim() || 'قصيدة';
+                downloadBlob(buildPdfBlob(jpgs, poem.title), `${safe} - ديوان الباكري.pdf`);
+                showToast('تم تحميل القصيدة كملف PDF');
+            } catch (e) {
+                showToast('تعذّر تجهيز الملف، حاول مرة أخرى');
+            } finally {
+                pdfBusy = false;
+                if (btn) btn.disabled = false;
+                if (label) label.textContent = 'تحميل PDF';
+            }
         }
 
         function showToast(msg) {
