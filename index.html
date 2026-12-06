@@ -914,6 +914,7 @@
             renderPoetsGrid();
             renderGenreFilters();
             renderPoemsList();
+            route();
         }
 
         function renderPoetsGrid() {
@@ -1211,8 +1212,47 @@
         });
 
         // =====================================================================
-        // التنقل بين الصفحات
+        // التنقل بين الصفحات (لكل صفحة عنوان خاص بها فيعمل زر الرجوع)
+        //   #/            الرئيسية
+        //   #/poet/ahmed  صفحة شاعر
+        //   #/poem/1      صفحة قصيدة
         // =====================================================================
+        function goTo(hash) {
+            if (location.hash === hash) {
+                route();
+            } else {
+                location.hash = hash;   // يضيف سجلاً في تاريخ المتصفح ثم يُطلق hashchange
+            }
+        }
+
+        function showHomeView() { goTo('#/'); }
+        function openPoetProfile(poetId) { goTo('#/poet/' + encodeURIComponent(poetId)); }
+        function openPoemReader(poemId) { goTo('#/poem/' + poemId); }
+
+        const BASE_TITLE = 'ديوان الباكري | قصائد أسرة الباكري';
+
+        function route() {
+            closeVerseModal();
+            const parts = location.hash.replace(/^#\/?/, '').split('/');
+            const page = parts[0];
+            const arg = parts[1] ? decodeURIComponent(parts[1]) : '';
+
+            if (page === 'poet' && arg) {
+                renderPoetProfile(arg);
+                const poet = poetsData.find(p => p.id === arg);
+                document.title = poet ? poet.shortName + ' | ديوان الباكري' : BASE_TITLE;
+            } else if (page === 'poem' && arg) {
+                renderPoemReader(Number(arg));
+                const poem = poemsData.find(p => p.id === Number(arg));
+                document.title = poem ? poem.title + ' | ديوان الباكري' : BASE_TITLE;
+            } else {
+                renderHomeView();
+                document.title = BASE_TITLE;
+            }
+        }
+
+        window.addEventListener('hashchange', route);
+
         function hideAllViews() {
             document.getElementById('home-view').classList.add('hidden');
             document.getElementById('poet-view').classList.add('hidden');
@@ -1220,15 +1260,15 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function showHomeView() {
+        function renderHomeView() {
             hideAllViews();
             document.getElementById('home-view').classList.remove('hidden');
             renderPoemsList();
         }
 
-        function openPoetProfile(poetId) {
+        function renderPoetProfile(poetId) {
             const poet = poetsData.find(p => p.id === poetId);
-            if (!poet) return;
+            if (!poet) { renderHomeView(); return; }
 
             hideAllViews();
             document.getElementById('poet-view').classList.remove('hidden');
@@ -1275,9 +1315,9 @@
             }
         }
 
-        function openPoemReader(poemId) {
+        function renderPoemReader(poemId) {
             const poem = poemsData.find(p => p.id === poemId);
-            if (!poem) return;
+            if (!poem) { renderHomeView(); return; }
 
             state.currentPoem = poem;
             const poet = poetsData.find(p => p.id === poem.poetId);
