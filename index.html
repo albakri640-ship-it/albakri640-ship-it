@@ -15,7 +15,13 @@
     <meta property="og:locale" content="ar_SA">
     <meta property="og:title" content="ديوان الباكري | قصائد أسرة الباكري">
     <meta property="og:description" content="أرشيف رقمي لقصائد شعراء أسرة الباكري، يُقرأ ويُشارك.">
+    <!-- صورة الرابط: مربعة صغيرة. عند استضافة الموقع يجب كتابة العنوان الكامل قبل preview.png في السطرين التاليين -->
+    <meta property="og:image" content="preview.png">
+    <meta property="og:image:width" content="300">
+    <meta property="og:image:height" content="300">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="preview.png">
+    <link rel="apple-touch-icon" href="preview.png">
 
     <!-- أيقونة التبويب: الريشة الذهبية على خلفية زيتونية -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B3D2C'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='13' fill='none' stroke='%23B58E58' stroke-width='2'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%23CFAF7E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8L2 22M17.5 15H9'/%3E%3C/g%3E%3C/svg%3E">
@@ -547,9 +553,9 @@
                     <div class="px-4 sm:px-8 py-3 bg-sand-light/70 dark:bg-night-bg/60 border-b border-sand-border dark:border-night-border flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-2">
                             <div class="flex items-center rounded-full border border-sand-border dark:border-night-border bg-sand-card dark:bg-night-card overflow-hidden">
-                                <button onclick="changeFontSize(-2)" title="تصغير الخط" class="px-3 py-1.5 text-xs font-bold hover:bg-gold/10 transition cursor-pointer">A-</button>
+                                <button id="font-minus-btn" onclick="changeFontSize(-2)" title="تصغير الخط" class="px-3 py-1.5 text-xs font-bold hover:bg-gold/10 transition cursor-pointer">A-</button>
                                 <span class="px-2 text-[11px] text-ink-muted dark:text-night-muted border-x border-sand-border dark:border-night-border">حجم الخط</span>
-                                <button onclick="changeFontSize(2)" title="تكبير الخط" class="px-3 py-1.5 text-xs font-bold hover:bg-gold/10 transition cursor-pointer">A+</button>
+                                <button id="font-plus-btn" onclick="changeFontSize(2)" title="تكبير الخط" class="px-3 py-1.5 text-xs font-bold hover:bg-gold/10 transition cursor-pointer">A+</button>
                             </div>
 
                             <button onclick="toggleVerseNumbers()" id="toggle-numbers-btn" class="px-3.5 py-1.5 rounded-full border border-sand-border dark:border-night-border bg-sand-card dark:bg-night-card text-xs font-medium hover:bg-gold/10 transition cursor-pointer">
@@ -557,10 +563,16 @@
                             </button>
                         </div>
 
-                        <button onclick="copyFullPoem()" class="px-4 py-1.5 rounded-full bg-olive hover:bg-olive-light text-sand-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <button onclick="copyPoemLink()" title="نسخ رابط هذه القصيدة" class="px-4 py-1.5 rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                <span>نسخ الرابط</span>
+                            </button>
+                            <button onclick="copyFullPoem()" class="px-4 py-1.5 rounded-full bg-olive hover:bg-olive-light text-sand-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
                             <svg class="w-3.5 h-3.5 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
                             <span>نسخ القصيدة كاملة</span>
                         </button>
+                        </div>
                     </div>
 
                     <!-- متن القصيدة (الصدر والعجز أو الرباعيات الأفقية) -->
@@ -595,7 +607,7 @@
     <!-- ===================================================================== -->
     <!-- 3. نافذة بطاقة البيت / الرباعية ومعاني الكلمات (Verse Modal)          -->
     <!-- ===================================================================== -->
-    <div id="verse-card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div id="verse-card-modal" role="dialog" aria-modal="true" onclick="if (event.target === this) closeVerseModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
         <div class="w-full max-w-lg bg-sand-card dark:bg-night-card border border-gold/40 rounded-3xl p-6 shadow-2xl space-y-5">
             <div class="flex items-center justify-between">
                 <h3 id="modal-card-title" class="text-base font-bold text-olive dark:text-gold-light">خيارات البيت</h3>
@@ -964,6 +976,7 @@
         function versesCountLabel(n) { return arCount(n, 'بيت واحد', 'بيتان', 'أبيات', 'بيتاً'); }
 
         function initApp() {
+            state.fontScaleOffset = loadFontLevel();
             syncThemeIcons();
             renderPoetsGrid();
             renderGenreFilters();
@@ -977,7 +990,7 @@
                 const count = poemsData.filter(p => p.poetId === poet.id).length;
                 const countText = count > 0 ? `${count} قصيدة` : 'قريباً';
                 return `
-                    <div onclick="openPoetProfile('${poet.id}')" 
+                    <a href="#/poet/${encodeURIComponent(poet.id)}" 
                         class="group p-5 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex items-center gap-4 shadow-2xs">
                         <!-- إطار قوسي أنيق بحرف الشاعر -->
                         <div class="w-16 h-20 rounded-t-full rounded-b-xl bg-gradient-to-b from-sand-deep to-sand-light dark:from-olive-dark dark:to-night-bg border border-gold/40 flex flex-col items-center justify-center shrink-0 text-olive dark:text-gold-light">
@@ -994,7 +1007,7 @@
                                 <span>←</span>
                             </span>
                         </div>
-                    </div>
+                    </a>
                 `;
             }).join('');
         }
@@ -1097,7 +1110,7 @@
                 const snippetHint = 'بيت مطابق للبحث:';
 
                 return `
-                    <div onclick="openPoemReader(${poem.id})" 
+                    <a href="#/poem/${poem.id}" 
                         class="group p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex flex-col justify-between shadow-2xs">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
@@ -1123,7 +1136,7 @@
                             <span>${countLabel}</span>
                             <span class="font-bold text-olive dark:text-gold-light group-hover:translate-x-[-3px] transition">قراءة القصيدة الكاملة ←</span>
                         </div>
-                    </div>
+                    </a>
                 `;
             }).join('');
         }
@@ -1356,14 +1369,14 @@
                     const countLabel = versesCountLabel(poem.verses.length);
                     const previewLine = isQuatrain ? poem.verses[0].join(' .. ') : `${poem.verses[0][0]} .. ${poem.verses[0][1]}`;
                     return `
-                        <div onclick="openPoemReader(${poem.id})" class="p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer">
+                        <a href="#/poem/${poem.id}" class="block p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer">
                             <div class="flex items-center justify-between text-xs text-ink-muted dark:text-night-muted mb-2">
                                 <span class="text-gold-dark dark:text-gold font-medium">${poem.genre} • ${poem.type}</span>
                                 <span>${countLabel}</span>
                             </div>
                             <h4 class="text-2xl font-bold font-poetry mb-2">${poem.title}</h4>
                             <p class="poetry-font text-base text-ink-muted dark:text-night-muted truncate">${previewLine}</p>
-                        </div>
+                        </a>
                     `;
                 }).join('');
             }
@@ -1400,6 +1413,9 @@
             
             updateNumberingButtonLabel();
             renderPoemVerses();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => { if (state.currentPoem === poem) renderPoemVerses(); });
+            }
         }
 
         function formatHemistichWords(text) {
@@ -1558,20 +1574,7 @@
             container.classList.toggle('quatrain-mode', isQuatrain);
             container.classList.add('space-y-1');
 
-            // تحديث متغير حجم الخط المتجاوب عند استخدام أزرار التكبير والتصغير اليدوية
-            if (state.fontScaleOffset !== 0) {
-                const baseMin = isQuatrain ? 0.84 : 0.88;
-                const baseVw = isQuatrain ? 1.9 : 2.1;
-                const baseMax = isQuatrain ? 1.45 : 1.55;
-                const minRem = (baseMin + state.fontScaleOffset * 0.03).toFixed(2);
-                const vwVal = (baseVw + state.fontScaleOffset * 0.12).toFixed(2);
-                const maxRem = (baseMax + state.fontScaleOffset * 0.08).toFixed(2);
-                container.style.setProperty('--poem-font-size', `clamp(${minRem}rem, ${vwVal}vw, ${maxRem}rem)`);
-            } else {
-                container.style.removeProperty('--poem-font-size');
-            }
-
-            container.innerHTML = state.currentPoem.verses.map((verse, idx) => {
+            const html = state.currentPoem.verses.map((verse, idx) => {
                 const verseNum = idx + 1;
                 const showNum = state.numberingMode === 'all' || (state.numberingMode === 'every5' && verseNum % 5 === 0);
 
@@ -1600,6 +1603,28 @@
                 `;
             }).join('');
 
+            const paint = (level) => {
+                const v = verseFontVar(isQuatrain, level);
+                if (v) container.style.setProperty('--poem-font-size', v);
+                else container.style.removeProperty('--poem-font-size');
+                container.innerHTML = html;
+                if (isQuatrain) balanceQuatrainColumnsWithKashida();
+            };
+
+            // أكبر حجم لا يُخرج الشطرين عن عمودهما (فلا تتداخل الكلمات ولا تختل الوزنية)
+            let fit = FONT_MIN;
+            for (let level = FONT_MAX; level >= FONT_MIN; level -= 2) {
+                paint(level);
+                if (!versesOverflow(container, isQuatrain)) { fit = level; break; }
+            }
+            // الحجم الافتراضي لا يُصغَّر تلقائياً أبداً؛ الحارس يمنع التكبير فقط
+            fit = Math.max(fit, 0);
+            const effective = Math.min(state.fontScaleOffset, fit);
+            paint(effective);
+            state.fontEffective = effective;
+            state.fontFit = fit;
+            updateFontButtons();
+
             if (isQuatrain) {
                 requestAnimationFrame(() => balanceQuatrainColumnsWithKashida());
                 if (document.fonts && document.fonts.ready) {
@@ -1608,11 +1633,63 @@
             }
         }
 
+        // حدود التكبير والتصغير: التصغير الزائد يباعد الكلمات، والتكبير الزائد يخرجها من العمود
+        const FONT_MIN = -2, FONT_MAX = 6;
+
+        function loadFontLevel() {
+            try {
+                const n = parseInt(localStorage.getItem('poemFontLevel'), 10);
+                if (!isNaN(n)) return Math.min(FONT_MAX, Math.max(FONT_MIN, n - (n % 2)));
+            } catch (e) {}
+            return 0;
+        }
+
+        function verseFontVar(isQuatrain, level) {
+            if (level === 0) return null;
+            const baseMin = isQuatrain ? 0.84 : 0.88;
+            const baseVw = isQuatrain ? 1.9 : 2.1;
+            const baseMax = isQuatrain ? 1.45 : 1.55;
+            return `clamp(${(baseMin + level * 0.03).toFixed(2)}rem, ${(baseVw + level * 0.12).toFixed(2)}vw, ${(baseMax + level * 0.08).toFixed(2)}rem)`;
+        }
+
+        function versesOverflow(container, isQuatrain) {
+            const box = container.getBoundingClientRect();
+            if (box.width === 0) return false;
+            if (isQuatrain) {
+                return Array.from(container.querySelectorAll('.quatrain-segment')).some(seg => {
+                    const r = seg.getBoundingClientRect();
+                    return r.left < box.left - 1 || r.right > box.right + 1;
+                });
+            }
+            return Array.from(container.querySelectorAll('.shatr')).some(shatr => {
+                const sr = shatr.getBoundingClientRect();
+                return Array.from(shatr.querySelectorAll('.shatr-word')).some(w => {
+                    const r = w.getBoundingClientRect();
+                    return r.left < sr.left - 0.5 || r.right > sr.right + 0.5;
+                });
+            });
+        }
+
+        function updateFontButtons() {
+            const minus = document.getElementById('font-minus-btn');
+            const plus = document.getElementById('font-plus-btn');
+            if (!minus || !plus) return;
+            const atMin = state.fontEffective <= FONT_MIN;
+            const atMax = state.fontEffective >= Math.min(FONT_MAX, state.fontFit);
+            [[minus, atMin], [plus, atMax]].forEach(([btn, off]) => {
+                btn.disabled = off;
+                btn.classList.toggle('opacity-40', off);
+                btn.classList.toggle('cursor-not-allowed', off);
+            });
+        }
+
         // =====================================================================
         // أدوات القارئ والنسخ وبطاقة البيت ومعاني الكلمات
         // =====================================================================
         function changeFontSize(delta) {
-            state.fontScaleOffset = Math.min(8, Math.max(-4, state.fontScaleOffset + delta));
+            const base = typeof state.fontEffective === 'number' ? state.fontEffective : state.fontScaleOffset;
+            state.fontScaleOffset = Math.min(FONT_MAX, Math.max(FONT_MIN, base + delta));
+            try { localStorage.setItem('poemFontLevel', String(state.fontScaleOffset)); } catch (e) {}
             renderPoemVerses();
         }
 
@@ -1642,6 +1719,18 @@
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
+        }
+
+        function copyPoemLink() {
+            if (!state.currentPoem) return;
+            const url = location.href.split('#')[0] + '#/poem/' + state.currentPoem.id;
+            const done = () => showToast('تم نسخ رابط القصيدة');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(done).catch(() => { copyTextFallback(url); done(); });
+            } else {
+                copyTextFallback(url);
+                done();
+            }
         }
 
         function copyFullPoem() {
@@ -1759,6 +1848,7 @@
             const modal = document.getElementById('verse-card-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
         }
 
         function switchVerseModalTab(tab) {
@@ -1782,7 +1872,12 @@
             const modal = document.getElementById('verse-card-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.body.style.overflow = '';
         }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeVerseModal();
+        });
 
         function copySingleVerse() {
             if (!state.selectedVerseForCard) return;
@@ -1998,10 +2093,14 @@
 
         // تشغيل التطبيق مباشرة عند التحميل
         window.addEventListener('DOMContentLoaded', initApp);
+        let lastViewportWidth = window.innerWidth, resizeTimer;
         window.addEventListener('resize', () => {
-            if (state.currentPoem && (state.currentPoem.layout === 'quatrain' || state.currentPoem.verses[0]?.length === 4)) {
-                balanceQuatrainColumnsWithKashida();
-            }
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (window.innerWidth === lastViewportWidth) return;
+                lastViewportWidth = window.innerWidth;
+                if (state.currentPoem && !document.getElementById('poem-view').classList.contains('hidden')) renderPoemVerses();
+            }, 150);
         });
     </script>
 </body>
