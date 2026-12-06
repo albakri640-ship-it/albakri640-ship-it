@@ -65,6 +65,25 @@
             font-family: 'Amiri', serif;
         }
 
+        /* بطاقة مشاركة البيت: كل المقاسات نسبة إلى عرض البطاقة (1200 وحدة) لتطابق الصورة المصدّرة */
+        .share-card {
+            container-type: inline-size;
+            position: relative;
+            aspect-ratio: 6 / 5;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; direction: rtl;
+            border-radius: 12px; padding: 0 8%;
+            background: var(--sc-bg); color: var(--sc-text);
+        }
+        .share-card .sc-frame { position: absolute; inset: 2.333cqw; border: 1px solid var(--sc-frame); border-radius: 6px; pointer-events: none; }
+        .share-card .sc-orn { display: flex; align-items: center; gap: 1.92cqw; color: var(--sc-orn); margin-bottom: 5.83cqw; }
+        .share-card .sc-orn i { display: block; width: 7.5cqw; height: 1px; background: var(--sc-orn); opacity: .8; }
+        .share-card .sc-orn svg { width: 1.83cqw; height: 1.83cqw; }
+        .share-card .sc-verse { font-family: 'Amiri', serif; font-weight: 700; font-size: calc(var(--vfs, 62) * 0.083333cqw); line-height: 1.95; white-space: nowrap; }
+        .share-card .sc-verse .sc-row { display: flex; justify-content: center; gap: 1em; }
+        .share-card .sc-sep { width: 10cqw; height: 1px; background: var(--sc-frame); margin: 4.67cqw 0 4cqw; }
+        .share-card .sc-poet { font-family: 'Tajawal', sans-serif; font-weight: 500; font-size: 2.83cqw; color: var(--sc-name); }
+
         /* =====================================================================
            ضبط وزنية الأبيات الشعرية (الصدر والعجز) على كافة الشاشات والمتصفحات
            ===================================================================== */
@@ -590,20 +609,28 @@
 
             <!-- 1. قسم مشاركة البيت -->
             <div id="modal-share-panel" class="space-y-4">
-                <div class="p-8 rounded-2xl bg-gradient-to-br from-sand-light to-sand-deep dark:from-olive-dark dark:to-night-bg border-2 border-gold/40 text-center space-y-5 relative overflow-hidden heritage-pattern">
-                    <div class="text-gold opacity-60 text-3xl font-poetry">❝</div>
-                    <div id="card-lines-container" class="poetry-font text-xl sm:text-2xl font-bold text-ink dark:text-night-ink space-y-2 leading-loose">
-                        <!-- أسطر البيت أو الرباعية تُملأ ديناميكياً -->
-                    </div>
-                    <div class="pt-3 border-t border-gold/30 flex items-center justify-between text-xs">
-                        <span id="card-poet" class="font-bold text-olive dark:text-gold-light"></span>
-                        <span class="font-ruqaa text-base text-gold-dark dark:text-gold">ديوان الباكري</span>
-                    </div>
+                <div class="flex items-center gap-1 p-1 rounded-full bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border w-fit mx-auto">
+                    <button id="theme-day-btn" onclick="setShareTheme('day')" class="px-4 py-1 rounded-full text-xs font-bold cursor-pointer transition">نهارية</button>
+                    <button id="theme-night-btn" onclick="setShareTheme('night')" class="px-4 py-1 rounded-full text-xs font-bold cursor-pointer transition">ليلية</button>
                 </div>
 
-                <button onclick="copySingleVerse()" id="modal-copy-btn" class="w-full py-3 px-4 rounded-xl bg-olive hover:bg-olive-light text-sand-light border border-gold/30 text-sm font-medium transition cursor-pointer">
-                    نسخ نص البيت منسقاً للمشاركة
-                </button>
+                <div id="share-card" class="share-card">
+                    <div class="sc-frame"></div>
+                    <div class="sc-orn">
+                        <i></i>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L23 12L12 23L1 12Z" fill="currentColor"/></svg>
+                        <i></i>
+                    </div>
+                    <div id="card-lines-container" class="sc-verse"></div>
+                    <div class="sc-sep"></div>
+                    <div id="card-poet" class="sc-poet"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="share-image-btn" onclick="shareVerseImage()" class="py-3 px-4 rounded-xl bg-olive hover:bg-olive-light text-sand-light border border-gold/30 text-sm font-medium transition cursor-pointer">مشاركة</button>
+                    <button onclick="copyVerseImage()" class="py-3 px-4 rounded-xl bg-sand-light dark:bg-night-bg hover:bg-gold/10 text-olive dark:text-gold-light border border-gold/40 text-sm font-medium transition cursor-pointer">نسخ كصورة</button>
+                </div>
+                <button onclick="copySingleVerse()" id="modal-copy-btn" class="w-full text-xs text-ink-muted dark:text-night-muted hover:text-olive dark:hover:text-gold-light hover:underline transition cursor-pointer">نسخ النص فقط</button>
             </div>
 
             <!-- 2. قسم معاني الكلمات -->
@@ -1671,24 +1698,11 @@
             };
 
             document.getElementById('modal-card-title').textContent = 'خيارات البيت';
-            document.getElementById('modal-copy-btn').textContent = 'نسخ نص البيت منسقاً للمشاركة';
 
-            const linesContainer = document.getElementById('card-lines-container');
-            if (isQuatrain && verse.length >= 4) {
-                linesContainer.innerHTML = `
-                    <p class="flex items-center justify-center gap-6 sm:gap-8">
-                        <span>${verse[0]}</span>
-                        <span>${verse[1]}</span>
-                    </p>
-                    <p class="flex items-center justify-center gap-6 sm:gap-8">
-                        <span>${verse[2]}</span>
-                        <span>${verse[3]}</span>
-                    </p>
-                `;
-            } else {
-                linesContainer.innerHTML = verse.map(line => `<p>${line}</p>`).join('');
-            }
-            document.getElementById('card-poet').textContent = state.selectedVerseForCard.poetName;
+            renderShareCard();
+            document.fonts.load('700 62px Amiri').then(() => {
+                if (state.selectedVerseForCard && state.selectedVerseForCard.lines === verse) renderShareCard();
+            });
 
             // تعبئة معاينة البيت ومعاني الكلمات في التبويب الثاني
             document.getElementById('meanings-verse-preview').innerHTML = isQuatrain && verse.length >= 4
@@ -1753,6 +1767,189 @@
             copyTextFallback(text);
             showToast('تم نسخ البيت منسقاً للمشاركة');
             closeVerseModal();
+        }
+
+        // =====================================================================
+        // بطاقة مشاركة البيت (معاينة + صورة PNG)
+        // =====================================================================
+        const SC_W = 1200, SC_H = 1000;
+        const SHARE_THEMES = {
+            day:   { bg: '#F4EFE6', frame: '#B58E58', orn: '#B58E58', text: '#23201C', name: '#8E6B3B' },
+            night: { bg: '#1F2D20', frame: '#B58E58', orn: '#CFAF7E', text: '#F4EFE6', name: '#CFAF7E' }
+        };
+
+        function getShareTheme() {
+            try {
+                const saved = localStorage.getItem('shareCardTheme');
+                if (saved === 'day' || saved === 'night') return saved;
+            } catch (e) {}
+            return document.documentElement.classList.contains('dark') ? 'night' : 'day';
+        }
+
+        function setShareTheme(theme) {
+            try { localStorage.setItem('shareCardTheme', theme); } catch (e) {}
+            renderShareCard();
+        }
+
+        function shareCardRows(sel) {
+            return (sel.isQuatrain && sel.lines.length >= 4)
+                ? [[sel.lines[0], sel.lines[1]], [sel.lines[2], sel.lines[3]]]
+                : sel.lines.map(l => [l]);
+        }
+
+        // أكبر حجم خط يتسع فيه أطول سطر داخل البطاقة
+        function shareFitSize(rows) {
+            const c = document.createElement('canvas').getContext('2d');
+            const maxW = SC_W * 0.78;
+            let size = 62;
+            while (size > 26) {
+                c.font = `700 ${size}px Amiri, serif`;
+                const fits = rows.every(r => r.reduce((sum, t) => sum + c.measureText(t).width, 0) + (r.length > 1 ? size : 0) <= maxW);
+                if (fits) break;
+                size -= 2;
+            }
+            return size;
+        }
+
+        function renderShareCard() {
+            const sel = state.selectedVerseForCard;
+            if (!sel) return;
+            const theme = getShareTheme();
+            const t = SHARE_THEMES[theme];
+            const card = document.getElementById('share-card');
+            card.style.setProperty('--sc-bg', t.bg);
+            card.style.setProperty('--sc-frame', t.frame);
+            card.style.setProperty('--sc-orn', t.orn);
+            card.style.setProperty('--sc-text', t.text);
+            card.style.setProperty('--sc-name', t.name);
+
+            const rows = shareCardRows(sel);
+            card.style.setProperty('--vfs', shareFitSize(rows));
+            document.getElementById('card-lines-container').innerHTML = rows
+                .map(r => `<div class="sc-row">${r.map(x => `<span>${x}</span>`).join('')}</div>`).join('');
+            document.getElementById('card-poet').textContent = sel.poetName;
+
+            const on = 'px-4 py-1 rounded-full text-xs font-bold cursor-pointer transition bg-olive text-sand-light';
+            const off = 'px-4 py-1 rounded-full text-xs font-medium cursor-pointer transition text-ink-muted dark:text-night-muted hover:text-ink';
+            document.getElementById('theme-day-btn').className = theme === 'day' ? on : off;
+            document.getElementById('theme-night-btn').className = theme === 'night' ? on : off;
+
+            document.getElementById('share-image-btn').textContent = canShareImageFiles() ? 'مشاركة' : 'تنزيل كصورة';
+        }
+
+        function canShareImageFiles() {
+            try {
+                return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob()], 'a.png', { type: 'image/png' })] }));
+            } catch (e) { return false; }
+        }
+
+        function drawShareCard(sel, theme) {
+            const t = SHARE_THEMES[theme];
+            const rows = shareCardRows(sel);
+            const size = shareFitSize(rows);
+            const cv = document.createElement('canvas');
+            cv.width = SC_W; cv.height = SC_H;
+            const c = cv.getContext('2d');
+            const cx = SC_W / 2;
+
+            c.fillStyle = t.bg;
+            c.fillRect(0, 0, SC_W, SC_H);
+
+            // الإطار الذهبي
+            const m = 28, r = 8, x0 = m, y0 = m, x1 = SC_W - m, y1 = SC_H - m;
+            c.strokeStyle = t.frame; c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(x0 + r, y0);
+            c.arcTo(x1, y0, x1, y1, r); c.arcTo(x1, y1, x0, y1, r);
+            c.arcTo(x0, y1, x0, y0, r); c.arcTo(x0, y0, x1, y0, r);
+            c.closePath(); c.stroke();
+
+            const lh = size * 1.95, verseH = rows.length * lh;
+            const ornH = 22, gap1 = 70, gap2 = 56, nameSize = 34, gap3 = 48;
+            const total = ornH + gap1 + verseH + gap2 + 2 + gap3 + nameSize;
+            let y = (SC_H - total) / 2;
+
+            // الزخرفة
+            const oy = y + ornH / 2;
+            c.fillStyle = t.orn; c.strokeStyle = t.orn; c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(cx, oy - 11); c.lineTo(cx + 11, oy); c.lineTo(cx, oy + 11); c.lineTo(cx - 11, oy);
+            c.closePath(); c.fill();
+            c.globalAlpha = 0.8;
+            c.beginPath();
+            c.moveTo(cx - 34, oy); c.lineTo(cx - 124, oy);
+            c.moveTo(cx + 34, oy); c.lineTo(cx + 124, oy);
+            c.stroke();
+            c.globalAlpha = 1;
+            y += ornH + gap1;
+
+            // البيت
+            c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillStyle = t.text; c.font = `700 ${size}px Amiri, serif`;
+            rows.forEach((row, i) => {
+                const cy = y + (i + 0.5) * lh;
+                if (row.length === 1) {
+                    c.fillText(row[0], cx, cy);
+                } else {
+                    const wA = c.measureText(row[0]).width, wB = c.measureText(row[1]).width;
+                    const tot = wA + size + wB;
+                    c.fillText(row[0], cx + tot / 2 - wA / 2, cy);
+                    c.fillText(row[1], cx - tot / 2 + wB / 2, cy);
+                }
+            });
+            y += verseH + gap2;
+
+            // الفاصل واسم الشاعر
+            c.strokeStyle = t.frame; c.lineWidth = 2;
+            c.beginPath(); c.moveTo(cx - 60, y + 1); c.lineTo(cx + 60, y + 1); c.stroke();
+            y += 2 + gap3;
+            c.fillStyle = t.name; c.font = `500 ${nameSize}px Tajawal, sans-serif`;
+            c.fillText(sel.poetName, cx, y + nameSize / 2);
+            return cv;
+        }
+
+        async function buildShareBlob() {
+            const sel = state.selectedVerseForCard;
+            if (!sel) return null;
+            try {
+                await Promise.all([document.fonts.load('700 62px Amiri'), document.fonts.load('500 34px Tajawal')]);
+            } catch (e) {}
+            const cv = drawShareCard(sel, getShareTheme());
+            return new Promise(resolve => cv.toBlob(resolve, 'image/png'));
+        }
+
+        function downloadBlob(blob, name) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+
+        async function shareVerseImage() {
+            const blob = await buildShareBlob();
+            if (!blob) return;
+            const file = new File([blob], 'verse-card.png', { type: 'image/png' });
+            if (canShareImageFiles() && navigator.canShare({ files: [file] })) {
+                try { await navigator.share({ files: [file] }); } catch (e) { /* أغلق المستخدم نافذة المشاركة */ }
+                return;
+            }
+            downloadBlob(blob, 'verse-card.png');
+            showToast('تم تنزيل صورة البطاقة');
+        }
+
+        async function copyVerseImage() {
+            if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+                try {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': buildShareBlob() })]);
+                    showToast('تم نسخ البطاقة كصورة');
+                    return;
+                } catch (e) {}
+            }
+            const blob = await buildShareBlob();
+            if (!blob) return;
+            downloadBlob(blob, 'verse-card.png');
+            showToast('تعذّر النسخ، تم تنزيل الصورة بدلاً منه');
         }
 
         function showToast(msg) {
