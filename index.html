@@ -84,20 +84,20 @@
         .share-card {
             container-type: inline-size;
             position: relative;
-            aspect-ratio: 6 / 5;
+            aspect-ratio: var(--ar, 3 / 2);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             text-align: center; direction: rtl;
-            border-radius: 12px; padding: 0 8%;
+            border-radius: 12px; padding: 0 4%;
             background: var(--sc-bg); color: var(--sc-text);
         }
         .share-card .sc-frame { position: absolute; inset: 2.333cqw; border: 1px solid var(--sc-frame); border-radius: 6px; pointer-events: none; }
-        .share-card .sc-orn { display: flex; align-items: center; gap: 1.92cqw; color: var(--sc-orn); margin-bottom: 5.83cqw; }
-        .share-card .sc-orn i { display: block; width: 7.5cqw; height: 1px; background: var(--sc-orn); opacity: .8; }
-        .share-card .sc-orn svg { width: 1.83cqw; height: 1.83cqw; }
-        .share-card .sc-verse { font-family: 'Amiri', serif; font-weight: 700; font-size: calc(var(--vfs, 62) * 0.083333cqw); line-height: 1.95; white-space: nowrap; }
+        .share-card .sc-orn { display: flex; align-items: center; gap: 2cqw; color: var(--sc-orn); margin-bottom: 5.33cqw; }
+        .share-card .sc-orn i { display: block; width: 8.33cqw; height: 1px; background: var(--sc-orn); opacity: .8; }
+        .share-card .sc-orn svg { width: 2.17cqw; height: 2.17cqw; }
+        .share-card .sc-verse { font-family: 'Amiri', serif; font-weight: 700; font-size: calc(var(--vfs, 62) * 0.083333cqw); line-height: 1.8; white-space: nowrap; }
         .share-card .sc-verse .sc-row { display: flex; justify-content: center; gap: 1em; }
-        .share-card .sc-sep { width: 10cqw; height: 1px; background: var(--sc-frame); margin: 4.67cqw 0 4cqw; }
-        .share-card .sc-poet { font-family: 'Tajawal', sans-serif; font-weight: 500; font-size: 2.83cqw; color: var(--sc-name); }
+        .share-card .sc-sep { width: 11.67cqw; height: 1px; background: var(--sc-frame); margin: 4.33cqw 0 3.83cqw; }
+        .share-card .sc-poet { font-family: 'Tajawal', sans-serif; font-weight: 500; font-size: 3.83cqw; color: var(--sc-name); }
 
         /* =====================================================================
            ضبط وزنية الأبيات الشعرية (الصدر والعجز) على كافة الشاشات والمتصفحات
@@ -1827,8 +1827,8 @@
         // أكبر حجم خط يتسع فيه أطول سطر داخل البطاقة
         function shareFitSize(rows) {
             const c = document.createElement('canvas').getContext('2d');
-            const maxW = SC_W * 0.78;
-            let size = 62;
+            const maxW = SC_W * 0.86;
+            let size = 88;
             while (size > 26) {
                 c.font = `700 ${size}px Amiri, serif`;
                 const fits = rows.every(r => r.reduce((sum, t) => sum + c.measureText(t).width, 0) + (r.length > 1 ? size : 0) <= maxW);
@@ -1836,6 +1836,16 @@
                 size -= 2;
             }
             return size;
+        }
+
+        // قياسات البطاقة (بوحدات عرضها 1200): الارتفاع يتبع المحتوى فلا تبقى مساحة فارغة
+        const SC_LH = 1.8, SC_ORN = 26, SC_GAP1 = 64, SC_GAP2 = 52, SC_GAP3 = 46, SC_NAME = 46, SC_PAD = 150;
+        function shareMetrics(sel) {
+            const rows = shareCardRows(sel);
+            const size = shareFitSize(rows);
+            const verseH = rows.length * size * SC_LH;
+            const total = SC_ORN + SC_GAP1 + verseH + SC_GAP2 + 2 + SC_GAP3 + SC_NAME;
+            return { rows, size, verseH, total, H: Math.round(total + SC_PAD * 2) };
         }
 
         function renderShareCard() {
@@ -1850,8 +1860,9 @@
             card.style.setProperty('--sc-text', t.text);
             card.style.setProperty('--sc-name', t.name);
 
-            const rows = shareCardRows(sel);
-            card.style.setProperty('--vfs', shareFitSize(rows));
+            const { rows, size, H } = shareMetrics(sel);
+            card.style.setProperty('--vfs', size);
+            card.style.setProperty('--ar', `${SC_W} / ${H}`);
             document.getElementById('card-lines-container').innerHTML = rows
                 .map(r => `<div class="sc-row">${r.map(x => `<span>${x}</span>`).join('')}</div>`).join('');
             document.getElementById('card-poet').textContent = sel.poetName;
@@ -1872,18 +1883,18 @@
 
         function drawShareCard(sel, theme) {
             const t = SHARE_THEMES[theme];
-            const rows = shareCardRows(sel);
-            const size = shareFitSize(rows);
+            const { rows, size, verseH, H } = shareMetrics(sel);
+            const lh = size * SC_LH;
             const cv = document.createElement('canvas');
-            cv.width = SC_W; cv.height = SC_H;
+            cv.width = SC_W; cv.height = H;
             const c = cv.getContext('2d');
             const cx = SC_W / 2;
 
             c.fillStyle = t.bg;
-            c.fillRect(0, 0, SC_W, SC_H);
+            c.fillRect(0, 0, SC_W, H);
 
             // الإطار الذهبي
-            const m = 28, r = 8, x0 = m, y0 = m, x1 = SC_W - m, y1 = SC_H - m;
+            const m = 28, r = 8, x0 = m, y0 = m, x1 = SC_W - m, y1 = H - m;
             c.strokeStyle = t.frame; c.lineWidth = 2;
             c.beginPath();
             c.moveTo(x0 + r, y0);
@@ -1891,24 +1902,21 @@
             c.arcTo(x0, y1, x0, y0, r); c.arcTo(x0, y0, x1, y0, r);
             c.closePath(); c.stroke();
 
-            const lh = size * 1.95, verseH = rows.length * lh;
-            const ornH = 22, gap1 = 70, gap2 = 56, nameSize = 34, gap3 = 48;
-            const total = ornH + gap1 + verseH + gap2 + 2 + gap3 + nameSize;
-            let y = (SC_H - total) / 2;
+            let y = SC_PAD;
 
             // الزخرفة
-            const oy = y + ornH / 2;
+            const oy = y + SC_ORN / 2, hd = SC_ORN / 2;
             c.fillStyle = t.orn; c.strokeStyle = t.orn; c.lineWidth = 2;
             c.beginPath();
-            c.moveTo(cx, oy - 11); c.lineTo(cx + 11, oy); c.lineTo(cx, oy + 11); c.lineTo(cx - 11, oy);
+            c.moveTo(cx, oy - hd); c.lineTo(cx + hd, oy); c.lineTo(cx, oy + hd); c.lineTo(cx - hd, oy);
             c.closePath(); c.fill();
             c.globalAlpha = 0.8;
             c.beginPath();
-            c.moveTo(cx - 34, oy); c.lineTo(cx - 124, oy);
-            c.moveTo(cx + 34, oy); c.lineTo(cx + 124, oy);
+            c.moveTo(cx - hd - 24, oy); c.lineTo(cx - hd - 24 - 100, oy);
+            c.moveTo(cx + hd + 24, oy); c.lineTo(cx + hd + 24 + 100, oy);
             c.stroke();
             c.globalAlpha = 1;
-            y += ornH + gap1;
+            y += SC_ORN + SC_GAP1;
 
             // البيت
             c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -1924,14 +1932,14 @@
                     c.fillText(row[1], cx - tot / 2 + wB / 2, cy);
                 }
             });
-            y += verseH + gap2;
+            y += verseH + SC_GAP2;
 
             // الفاصل واسم الشاعر
             c.strokeStyle = t.frame; c.lineWidth = 2;
-            c.beginPath(); c.moveTo(cx - 60, y + 1); c.lineTo(cx + 60, y + 1); c.stroke();
-            y += 2 + gap3;
-            c.fillStyle = t.name; c.font = `500 ${nameSize}px Tajawal, sans-serif`;
-            c.fillText(sel.poetName, cx, y + nameSize / 2);
+            c.beginPath(); c.moveTo(cx - 70, y + 1); c.lineTo(cx + 70, y + 1); c.stroke();
+            y += 2 + SC_GAP3;
+            c.fillStyle = t.name; c.font = `500 ${SC_NAME}px Tajawal, sans-serif`;
+            c.fillText(sel.poetName, cx, y + SC_NAME / 2);
             return cv;
         }
 
