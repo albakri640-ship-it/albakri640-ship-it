@@ -279,142 +279,6 @@
             }
         }
 
-
-        /* =====================================================================
-           الطباعة وحفظ PDF: ورقة A4 هادئة بترويسة وتذييل وترقيم للصفحات
-           ===================================================================== */
-        .print-only { display: none; }
-        @page {
-            size: A4;
-            margin: 18mm 16mm 20mm;
-            @bottom-center {
-                content: "ديوان الباكري  ·  " counter(page) " / " counter(pages);
-                font-family: 'Tajawal', sans-serif;
-                font-size: 8.5pt;
-                color: #8E6B3B;
-            }
-        }
-        .print-prep #verses-container {
-            width: 660px;
-            max-width: none;
-            margin-inline: auto;
-        }
-        .print-prep .verse-row, .print-prep .verse-row.quatrain-row {
-            padding: 0.3rem 1.5rem;
-            column-gap: 22px;
-        }
-        @media print {
-            html, body {
-                background: #fff !important;
-                color: #1c1a17 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            header, footer, #home-view, #poet-view, #verse-card-modal, #toast,
-            #active-search-banner, .no-print { display: none !important; }
-            #main-app { display: block; min-height: 0; }
-            main { padding: 0 !important; margin: 0 !important; }
-            #poem-view {
-                display: block !important;
-                max-width: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            #poem-view > * + * { margin-top: 0 !important; }
-            #poem-view article {
-                background: transparent !important;
-                border: 0 !important;
-                border-radius: 0 !important;
-                box-shadow: none !important;
-                overflow: visible !important;
-            }
-            #poem-view article > div { background: transparent !important; }
-            .print-only { display: block; }
-
-            .print-brand {
-                display: flex !important;
-                align-items: center;
-                justify-content: center;
-                gap: 12px;
-                margin-bottom: 10mm;
-                font-family: 'Aref Ruqaa', serif;
-                font-weight: 700;
-                font-size: 15pt;
-                color: #8E6B3B;
-            }
-            .print-brand i { flex: 1; max-width: 55mm; height: 0; border-top: 1px solid #B58E58; }
-
-            #poem-view article > .heritage-pattern {
-                padding: 0 0 8mm !important;
-                border: 0 !important;
-                break-inside: avoid;
-            }
-            #poem-view article > .heritage-pattern > div:first-child {
-                background: none !important;
-                padding: 0 !important;
-                margin-bottom: 4mm !important;
-                font-family: 'Tajawal', sans-serif;
-                font-size: 9.5pt !important;
-                letter-spacing: 0.04em;
-                color: #8a8378 !important;
-            }
-            #reader-title {
-                font-family: 'Aref Ruqaa', serif !important;
-                font-size: 34pt !important;
-                line-height: 1.5 !important;
-                color: #2B3D2C !important;
-                margin-bottom: 2mm !important;
-            }
-            #reader-poet-btn {
-                font-family: 'Amiri', serif !important;
-                font-size: 15pt !important;
-                font-weight: 700 !important;
-                color: #8E6B3B !important;
-                text-decoration: none !important;
-            }
-            #reader-occasion-box {
-                background: none !important;
-                border: 0 !important;
-                border-top: 1px solid #D8C7A6 !important;
-                border-bottom: 1px solid #D8C7A6 !important;
-                border-radius: 0 !important;
-                max-width: 150mm !important;
-                margin-top: 7mm !important;
-                padding: 4mm 6mm !important;
-                font-family: 'Amiri', serif;
-                font-size: 11.5pt !important;
-                line-height: 1.9 !important;
-                color: #4a463f !important;
-            }
-            #reader-occasion-box .font-bold { color: #2B3D2C !important; }
-
-            #poem-view .poetry-font {
-                padding: 6mm 0 0 !important;
-                overflow: visible !important;
-            }
-            .verses-wrapper { max-width: none !important; width: 100% !important; }
-            .verse-row {
-                break-inside: avoid;
-                cursor: default;
-                background: none !important;
-            }
-            .verse-separator, .quatrain-dot { color: #B58E58 !important; }
-            .shatr, .quatrain-segment { color: #1c1a17 !important; }
-            .quatrain-segment.qafiya-final { color: #8E6B3B !important; }
-            .verse-num-badge { display: block !important; color: #B58E58 !important; right: 0.3rem; font-size: 8.5pt !important; }
-
-            #verses-container .verse-row:nth-last-child(-n+3) { break-after: avoid; }
-            .print-end {
-                break-inside: avoid;
-                text-align: center;
-                margin-top: 7mm;
-            }
-            .print-orn { display: flex; align-items: center; justify-content: center; gap: 10px; color: #B58E58; font-size: 10pt; }
-            .print-orn i { flex: 1; max-width: 45mm; border-top: 1px solid #D8C7A6; }
-            #print-end-poet { margin-top: 3mm; font-family: 'Amiri', serif; font-weight: 700; font-size: 13pt; color: #8E6B3B; }
-            .print-end-sub { margin-top: 1mm; font-family: 'Tajawal', sans-serif; font-size: 8.5pt; color: #8a8378; }
-        }
-
         /* خلفية صافية وناعمة متسقة مع بطاقات المحتوى */
         .heritage-pattern {
             background-image: none;
@@ -661,7 +525,7 @@
             <!-- ج. صفحة عرض القصيدة (Poem Reader View)                        -->
             <!-- ============================================================= -->
             <div id="poem-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
-                <div class="flex items-center justify-between no-print">
+                <div class="flex items-center justify-between">
                     <button onclick="showHomeView()" class="inline-flex items-center gap-2 text-sm font-medium text-olive dark:text-gold-light hover:underline cursor-pointer">
                         <span>→</span>
                         <span>العودة إلى الديوان</span>
@@ -670,7 +534,6 @@
                 </div>
 
                 <article class="bg-sand-card dark:bg-night-card border border-gold/40 dark:border-night-border rounded-3xl shadow-sm overflow-hidden">
-                    <div class="print-only print-brand"><i></i><span>ديوان الباكري</span><i></i></div>
                     
                     <!-- ترويسة القصيدة -->
                     <div class="p-6 sm:p-10 text-center border-b border-sand-border dark:border-night-border heritage-pattern">
@@ -695,7 +558,7 @@
                     </div>
 
                     <!-- شريط أدوات القراءة -->
-                    <div class="no-print px-4 sm:px-8 py-3 bg-sand-light/70 dark:bg-night-bg/60 border-b border-sand-border dark:border-night-border flex flex-wrap items-center justify-between gap-3">
+                    <div class="px-4 sm:px-8 py-3 bg-sand-light/70 dark:bg-night-bg/60 border-b border-sand-border dark:border-night-border flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-2">
                             <div class="flex items-center rounded-full border border-sand-border dark:border-night-border bg-sand-card dark:bg-night-card overflow-hidden">
                                 <button id="font-minus-btn" onclick="changeFontSize(-2)" title="تصغير الخط" class="px-3 py-1.5 text-xs font-bold hover:bg-gold/10 transition cursor-pointer">A-</button>
@@ -713,10 +576,6 @@
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                                 <span>نسخ الرابط</span>
                             </button>
-                            <button onclick="printPoem()" title="طباعة القصيدة أو حفظها كملف PDF" class="px-4 py-1.5 rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                                <span>طباعة / PDF</span>
-                            </button>
                             <button onclick="copyFullPoem()" class="px-4 py-1.5 rounded-full bg-olive hover:bg-olive-light text-sand-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
                             <svg class="w-3.5 h-3.5 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
                             <span>نسخ القصيدة كاملة</span>
@@ -732,7 +591,7 @@
                     </div>
 
                     <!-- تذييل القصيدة -->
-                    <div class="no-print px-6 py-4 bg-sand-light/60 dark:bg-night-bg/60 border-t border-sand-border dark:border-night-border flex items-center justify-between text-xs text-ink-muted dark:text-night-muted">
+                    <div class="px-6 py-4 bg-sand-light/60 dark:bg-night-bg/60 border-t border-sand-border dark:border-night-border flex items-center justify-between text-xs text-ink-muted dark:text-night-muted">
                         <span id="reader-count">عدد الأبيات: 0</span>
                         <span class="font-ruqaa text-sm text-olive dark:text-gold-light">ديوان الباكري</span>
                     </div>
@@ -1767,20 +1626,6 @@
                 `;
             }).join('');
 
-            // وضع الطباعة: عرض ثابت للورقة وأكبر حجم مريح يتسع فيه أطول الأبيات
-            if (state.printing) {
-                const poet = poetsData.find(p => p.id === state.currentPoem.poetId);
-                // خاتمة القصيدة تُضاف داخل الحاوية ليبقى آخر بيتين معها ولا تنفرد بصفحة
-                const endHtml = `<div class="print-end"><div class="print-orn"><i></i><b>❖</b><i></i></div><div id="print-end-poet">${poet ? poet.fullName : ''}</div><div class="print-end-sub">من «ديوان الباكري» · قصائد أسرة الباكري</div></div>`;
-                for (let px = 21; px >= 11; px -= 0.5) {
-                    container.style.setProperty('--poem-font-size', px + 'px');
-                    container.innerHTML = html + endHtml;
-                    if (isQuatrain) balanceQuatrainColumnsWithKashida();
-                    if (!versesOverflow(container, isQuatrain)) break;
-                }
-                return;
-            }
-
             const baseClamp = isQuatrain ? 'clamp(0.84rem, 1.9vw, 1.45rem)' : 'clamp(0.88rem, 2.1vw, 1.55rem)';
             const paint = (level, shrink) => {
                 const v = shrink ? `calc(${baseClamp} * ${shrink})` : verseFontVar(isQuatrain, level);
@@ -1923,29 +1768,6 @@
                 done();
             }
         }
-
-        function printPoem() {
-            if (!state.currentPoem) return;
-            window.print();
-        }
-
-        // تجهيز الصفحة للطباعة (يعمل مع زر الطباعة ومع Ctrl+P): مظهر نهاري، وعرض الورقة، وحجم خط مناسب
-        let printWasDark = false;
-        window.addEventListener('beforeprint', () => {
-            if (!state.currentPoem || document.getElementById('poem-view').classList.contains('hidden')) return;
-            printWasDark = document.documentElement.classList.contains('dark');
-            document.documentElement.classList.remove('dark');
-            state.printing = true;
-            document.body.classList.add('print-prep');
-            renderPoemVerses();
-        });
-        window.addEventListener('afterprint', () => {
-            if (!state.printing) return;
-            state.printing = false;
-            document.body.classList.remove('print-prep');
-            if (printWasDark) document.documentElement.classList.add('dark');
-            renderPoemVerses();
-        });
 
         function copyFullPoem() {
             if (!state.currentPoem) return;
