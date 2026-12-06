@@ -281,6 +281,23 @@
             }
         }
 
+        /* دخول ناعم للصفحات والبطاقات: ظهور تدريجي مع ارتفاع خفيف وتتابع هادئ */
+        @keyframes softRise {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .view-enter #poets-grid > *, .view-enter #poems-list > *, .view-enter #poet-poems-list > *,
+            #poem-view.view-enter > *, #poet-view.view-enter > * {
+                animation: softRise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+            }
+            .view-enter #poets-grid > :nth-child(2), .view-enter #poems-list > :nth-child(2), .view-enter #poet-poems-list > :nth-child(2),
+            #poem-view.view-enter > :nth-child(2), #poet-view.view-enter > :nth-child(2) { animation-delay: 0.09s; }
+            .view-enter #poets-grid > :nth-child(3), .view-enter #poems-list > :nth-child(3), .view-enter #poet-poems-list > :nth-child(3),
+            #poem-view.view-enter > :nth-child(3), #poet-view.view-enter > :nth-child(3) { animation-delay: 0.18s; }
+            .view-enter #poems-list > :nth-child(n+4), .view-enter #poet-poems-list > :nth-child(n+4) { animation-delay: 0.27s; }
+        }
+
         /* انتقال المظهر الليلي/النهاري بنعومة */
         /* الكشف الدائري بحافة ناعمة متدرجة: نوقف التمازج الافتراضي ونكشف المظهر الجديد بقناع شعاعي */
         @property --reveal-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
@@ -1504,6 +1521,9 @@
                 renderHomeView();
                 document.title = BASE_TITLE;
             }
+            // إعادة تشغيل الدخول الناعم على الصفحة الظاهرة
+            const shown = ['home-view', 'poet-view', 'poem-view'].map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
+            if (shown) { shown.classList.remove('view-enter'); void shown.offsetWidth; shown.classList.add('view-enter'); }
         }
 
         window.addEventListener('hashchange', route);
