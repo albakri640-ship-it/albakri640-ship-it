@@ -388,7 +388,7 @@
 
                 <!-- زر الوضع الليلي -->
                 <div class="flex items-center gap-2">
-                    <button onclick="toggleDarkMode(event)" title="تبديل المظهر الليلي والنهاري" class="p-2 rounded-full border border-sand-border dark:border-night-border hover:bg-gold/10 text-ink-muted dark:text-night-muted transition cursor-pointer">
+                    <button onclick="toggleDarkMode(event)" title="تبديل المظهر الليلي والنهاري" aria-label="تبديل المظهر الليلي والنهاري" class="hit-44 p-2 rounded-full border border-sand-border dark:border-night-border hover:bg-gold/10 text-ink-muted dark:text-night-muted transition cursor-pointer">
                         <svg id="sun-icon" class="hidden w-4 h-4 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                         <svg id="moon-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                     </button>
@@ -404,11 +404,11 @@
                         onkeydown="if(event.key === 'Enter') executeSearchNavigation()"
                         placeholder="ابحث في القصائد أو الشعراء أو الأبيات..." 
                         autocomplete="off"
-                        class="w-full pl-14 pr-4 py-1.5 rounded-full bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold">
-                    <button id="mobile-clear-search-btn" onclick="clearSearch()" class="hidden absolute left-8 top-2 text-ink-muted dark:text-night-muted">
+                        class="w-full pl-20 pr-4 py-2.5 rounded-full bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border text-sm focus:outline-none focus:border-gold">
+                    <button id="mobile-clear-search-btn" onclick="clearSearch()" aria-label="مسح البحث" class="hidden absolute left-9 top-0 h-full w-10 flex items-center justify-center text-ink-muted dark:text-night-muted">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
-                    <button onclick="executeSearchNavigation()" class="absolute left-3 top-2 text-ink-muted dark:text-night-muted">
+                    <button onclick="executeSearchNavigation()" aria-label="بحث" class="absolute left-1 top-0 h-full w-10 flex items-center justify-center text-ink-muted dark:text-night-muted">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </button>
                 </div>
@@ -435,6 +435,22 @@
   .arch-in { position:relative; padding: 4.6rem 1.4rem 2.4rem; text-align:center; }
   @media (min-width:768px){ .arch-in{ padding: 6.6rem 3rem 3.2rem; } .arch{max-width:640px} }
 
+
+        /* التنقل بين القصائد */
+        .poem-nav-link { display:flex; flex-direction:column; gap:.2rem; padding:.9rem 1.1rem; border-radius:1.25rem; border:1px solid #DFD5C5; background:#FAF7F2; transition:border-color .2s, background-color .2s; min-height:44px; }
+        .poem-nav-link:hover { border-color:#B58E58; }
+        .poem-nav-link small { font-size:.72rem; color:#8E6B3B; }
+        .poem-nav-link span { font-family:'Amiri',serif; font-weight:700; font-size:1.05rem; line-height:1.5; color:#23201C; }
+        .dark .poem-nav-link { border-color:#2D332E; background:#1B1F1C; }
+        .dark .poem-nav-link small { color:#CFAF7E; }
+        .dark .poem-nav-link span { color:#E9E4D8; }
+
+        /* أهداف لمس مريحة على الجوال */
+        @media (max-width: 767px) {
+            .type-btn { padding-block: .55rem; }
+            #genre-filters button { min-height: 40px; }
+            .hit-44 { min-width: 44px; min-height: 44px; display:inline-flex; align-items:center; justify-content:center; }
+        }
         @keyframes penIn { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .pen { animation: penIn 1.5s cubic-bezier(.5,0,.2,1) both; }
@@ -623,6 +639,9 @@
                         <span class="font-ruqaa text-sm text-olive dark:text-gold-light">ديوان الباكري</span>
                     </div>
                 </article>
+
+                <!-- التنقل بين القصائد -->
+                <nav id="poem-nav" class="hidden mt-6 grid grid-cols-2 gap-3" aria-label="التنقل بين القصائد"></nav>
             </div>
 
         </main>
@@ -1630,6 +1649,17 @@
             }
         }
 
+        function renderPoemNav(poem) {
+            const nav = document.getElementById('poem-nav');
+            const i = poemsData.findIndex(p => p.id === poem.id);
+            const prev = poemsData[i - 1], next = poemsData[i + 1];
+            const link = (p, label, arrow, side) => p
+                ? `<a href="#/poem/${p.id}" class="poem-nav-link ${side}"><small>${arrow} ${label}</small><span>${p.title}</span></a>`
+                : '<span aria-hidden="true"></span>';
+            nav.innerHTML = link(prev, 'القصيدة السابقة', '→', 'text-right') + link(next, 'القصيدة التالية', '←', 'text-left');
+            nav.classList.toggle('hidden', !prev && !next);
+        }
+
         function renderPoemReader(poemId) {
             const poem = poemsData.find(p => p.id === poemId);
             if (!poem) { renderHomeView(); return; }
@@ -1640,6 +1670,7 @@
             hideAllViews();
             document.getElementById('poem-view').classList.remove('hidden');
 
+            renderPoemNav(poem);
             document.getElementById('reader-title').textContent = poem.title;
             document.getElementById('reader-type').textContent = poem.type;
             document.getElementById('reader-genre').textContent = poem.genre;
