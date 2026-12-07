@@ -1135,6 +1135,10 @@
             }
         ];
 
+        // ترتيب القصائد أبجدياً بحسب العنوان (بدون التشكيل وبتجاهل «ال» التعريف)
+        const titleSortKey = t => normalizeArabic(t).replace(/^ال/, '');
+        poemsData.sort((a, b) => titleSortKey(a.title).localeCompare(titleSortKey(b.title), 'ar'));
+
         let state = {
             selectedType: 'all',
             selectedGenres: [], // لا شيء محدد = عرض كل الأغراض
