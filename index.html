@@ -1654,7 +1654,7 @@
             const i = poemsData.findIndex(p => p.id === poem.id);
             const prev = poemsData[i - 1], next = poemsData[i + 1];
             const link = (p, label, arrow, side) => p
-                ? `<a href="#/poem/${p.id}" class="poem-nav-link ${side}"><small>${arrow} ${label}</small><span>${p.title}</span></a>`
+                ? `<a href="#/poem/${p.id}" class="poem-nav-link ${side}"><small>${side === 'text-left' ? label + ' ' + arrow : arrow + ' ' + label}</small><span>${p.title}</span></a>`
                 : '<span aria-hidden="true"></span>';
             nav.innerHTML = link(prev, 'القصيدة السابقة', '→', 'text-right') + link(next, 'القصيدة التالية', '←', 'text-left');
             nav.classList.toggle('hidden', !prev && !next);
