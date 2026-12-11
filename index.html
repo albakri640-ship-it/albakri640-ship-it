@@ -2416,19 +2416,7 @@
             let h = 0;
             c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
 
-            c.font = '700 20px "Aref Ruqaa", serif';
-            const bw = c.measureText('ديوان الباكري').width;
-            if (draw) {
-                c.fillStyle = PDF_C.gold; c.fillText('ديوان الباكري', cx, y + 14);
-                const L = Math.min(208, (cw - bw - 24) / 2);
-                c.strokeStyle = PDF_C.orn; c.lineWidth = 1; c.beginPath();
-                c.moveTo(cx + bw / 2 + 12, y + 14); c.lineTo(cx + bw / 2 + 12 + L, y + 14);
-                c.moveTo(cx - bw / 2 - 12, y + 14); c.lineTo(cx - bw / 2 - 12 - L, y + 14);
-                c.stroke();
-            }
-            h += 28 + 38;
-
-            h += 12;
+            h += 6;
 
             let tsize = 45;
             while (tsize > 24) {
@@ -2537,8 +2525,6 @@
                     c.textAlign = 'center';
                     c.font = '700 17px Amiri, serif'; c.fillStyle = PDF_C.gold;
                     c.fillText(poet ? poet.fullName : '', cx, ey + 26);
-                    c.font = '400 11.3px Tajawal, sans-serif'; c.fillStyle = PDF_C.muted;
-                    c.fillText('من «ديوان الباكري» · قصائد أسرة الباكري', cx, ey + 48);
                     return;
                 }
 
@@ -2596,14 +2582,11 @@
                 c.fillStyle = PDF_C.orn; diamond(cx, cy, size * 0.2);
             });
 
-            // تذييل الصفحة: «ديوان الباكري · 1 / 2»
+            // تذييل الصفحة: رقم الصفحة فقط
             const fy = PDF_H - 50;
             c.font = '400 11.3px Tajawal, sans-serif'; c.fillStyle = PDF_C.gold;
-            c.direction = 'rtl'; c.textAlign = 'center';
-            const brand = 'ديوان الباكري', bw = c.measureText(brand).width;
-            c.fillText(brand, cx + 18, fy);
-            c.direction = 'ltr'; c.textAlign = 'right';
-            c.fillText(`${pageNo} / ${total}`, cx + 18 - bw / 2 - 10, fy);
+            c.direction = 'ltr'; c.textAlign = 'center';
+            c.fillText(`${pageNo} / ${total}`, cx, fy);
             return cv;
         }
 
