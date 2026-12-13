@@ -512,6 +512,12 @@
                                 <span class="h-px w-20 bg-gold/60"></span>
                             </div>
                             <span id="total-poems-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold-light text-xs font-bold">3 قصائد</span>
+                            <div>
+                                <button id="all-pdf-btn" onclick="downloadPoetPdf(true)" title="تحميل قصائد كل الشعراء في ملف PDF واحد" class="px-4 py-2 min-h-[40px] rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4"/></svg>
+                                    <span>تحميل كل القصائد PDF</span>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- فلاتر النوع -->
@@ -2749,12 +2755,15 @@
         }
 
         // تحميل كل قصائد الشاعر في ملف PDF واحد (كل قصيدة تبدأ في صفحة جديدة)
-        async function downloadPoetPdf() {
-            const poet = poetsData.find(p => p.id === state.currentPoetId);
-            const poems = poet ? poemsData.filter(p => p.poetId === poet.id) : [];
-            if (!poet || !poems.length || pdfBusy) return;
+        async function downloadPoetPdf(all = false) {
+            // مجموعات: شاعر واحد، أو كل الشعراء بترتيبهم (أحمد، عاتق، صالح) وكل مجموعة بغلافها
+            const groups = (all ? poetsData : poetsData.filter(p => p.id === state.currentPoetId))
+                .map(poet => ({ poet, poems: poemsData.filter(p => p.poetId === poet.id) }))
+                .filter(g => g.poems.length);
+            if (!groups.length || pdfBusy) return;
+            const totalPoems = groups.reduce((a, g) => a + g.poems.length, 0);
             pdfBusy = true;
-            const btn = document.getElementById('poet-pdf-btn');
+            const btn = document.getElementById(all ? 'all-pdf-btn' : 'poet-pdf-btn');
             const label = btn ? btn.querySelector('span') : null;
             if (btn) btn.disabled = true;
             try {
@@ -2766,26 +2775,28 @@
                     ]);
                 } catch (e) {}
                 const jpgs = [];
-                {
+                let done = 0;
+                for (const { poet, poems } of groups) {
                     const cv = pdfCoverPage(poet, poems.length);
-                    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
-                    jpgs.push({ data: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height });
+                    const cblob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+                    jpgs.push({ data: new Uint8Array(await cblob.arrayBuffer()), w: cv.width, h: cv.height });
                     cv.width = cv.height = 0;
-                }
-                for (let k = 0; k < poems.length; k++) {
-                    if (label) label.textContent = `جارٍ التجهيز… ${k + 1} / ${poems.length}`;
-                    const poem = poems[k];
-                    const L = pdfLayout(poem, poet);
-                    const total = L.pages.length;
-                    for (let i = 0; i < total; i++) {
-                        const cv = pdfDrawPage(L, L.pages[i], i + 1, total, poem, poet);
-                        const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
-                        jpgs.push({ data: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height });
-                        cv.width = cv.height = 0;
+                    for (let k = 0; k < poems.length; k++) {
+                        if (label) label.textContent = `جارٍ التجهيز… ${++done} / ${totalPoems}`;
+                        const poem = poems[k];
+                        const L = pdfLayout(poem, poet);
+                        const total = L.pages.length;
+                        for (let i = 0; i < total; i++) {
+                            const pg = pdfDrawPage(L, L.pages[i], i + 1, total, poem, poet);
+                            const blob = await new Promise(res => pg.toBlob(res, 'image/jpeg', 0.92));
+                            jpgs.push({ data: new Uint8Array(await blob.arrayBuffer()), w: pg.width, h: pg.height });
+                            pg.width = pg.height = 0;
+                        }
                     }
                 }
-                const safe = poet.shortName.replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim() || 'قصائد';
-                downloadBlob(buildPdfBlob(jpgs, poet.fullName), `قصائد ${safe}.pdf`);
+                const first = groups[0].poet;
+                const safe = first.shortName.replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim() || 'قصائد';
+                downloadBlob(buildPdfBlob(jpgs, all ? 'ديوان الباكري' : first.fullName), all ? 'قصائد شعراء أسرة الباكري.pdf' : `قصائد ${safe}.pdf`);
                 showToast('تم تحميل قصائد الشاعر كملف PDF');
             } catch (e) {
                 showToast('تعذّر تجهيز الملف، حاول مرة أخرى');
