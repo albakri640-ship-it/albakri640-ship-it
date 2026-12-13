@@ -236,14 +236,9 @@
             padding-inline: clamp(10px, 2.2vw, 32px);
         }
 
-        .quatrain-segment.qafiya-final {
-            color: #8E6B3B;
-            font-weight: 700;
-        }
-
-        .dark .quatrain-segment.qafiya-final {
-            color: #CFAF7E;
-        }
+        /* كلمة مميزة اللون (اسم «محمد» في القصيدة المحمدية) */
+        .name-hl { color: #8E6B3B; }
+        .dark .name-hl { color: #CFAF7E; }
 
         /* التجاوب للآيباد والشاشات المتوسطة */
         @media (max-width: 900px) {
@@ -555,10 +550,16 @@
                 </div>
 
                 <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                     <h3 class="text-xl font-bold font-ruqaa text-olive dark:text-gold-light flex items-center gap-2">
                         <span class="w-1.5 h-5 rounded-full bg-gold"></span>
                         <span>قصائد الشاعر في الديوان</span>
                     </h3>
+                    <button id="poet-pdf-btn" onclick="downloadPoetPdf()" title="تحميل كل قصائد الشاعر في ملف PDF واحد" class="hidden px-4 py-2 min-h-[40px] rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium items-center gap-1.5 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4"/></svg>
+                        <span>تحميل كل القصائد PDF</span>
+                    </button>
+                    </div>
                     <div id="poet-poems-list" class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <!-- قصائد الشاعر تُملأ ديناميكياً -->
                     </div>
@@ -913,6 +914,7 @@
                 type: 'نبطي',
                 genre: 'المدائح النبوية',
                 layout: 'quatrain',
+                highlightWord: 'محمد',
                 summary: 'منظومة المحمدية وهي من آخر قصائد العلامة الشيخ أحمد بن باكر الباكري في المدائح النبوية، يفتتحها بذكر الله والصلاة على النبي محمد ﷺ، ثم يبين فضل ذكره ومحبته، ويوصي بإقامة الصلاة وإيتاء الزكاة وحج بيت الله وزيارة قبره الشريف، ويختم بالتذكير بيوم القيامة والتوسل بالصلاة والسلام على المصطفى ﷺ.',
                 verses: [
                     ['الله الله', 'الله الله', 'يا رب صلي', 'على محمد'],
@@ -1711,6 +1713,11 @@
                 </div>
             `;
 
+            state.currentPoetId = poetId;
+            const poetPdfBtn = document.getElementById('poet-pdf-btn');
+            poetPdfBtn.classList.toggle('hidden', poetPoems.length === 0);
+            poetPdfBtn.classList.toggle('inline-flex', poetPoems.length > 0);
+
             const listEl = document.getElementById('poet-poems-list');
             if (poetPoems.length === 0) {
                 listEl.innerHTML = `
@@ -1858,9 +1865,16 @@
             return result;
         }
 
-        function formatQuatrainSegmentWords(text, isFinal = false) {
-            const extraClasses = isFinal ? ' qafiya-final' : '';
-            return `<span class="quatrain-segment${extraClasses}" data-raw="${text.trim()}">${text.trim()}</span>`;
+        // تمييز كلمة معيّنة بلون مختلف (إن كان للقصيدة highlightWord)
+        function stripTatweel(w) { return w.replace(/[\u0640\u064B-\u065F\u0670]/g, ''); }
+        function highlightHTML(text) {
+            const hw = state.currentPoem && state.currentPoem.highlightWord;
+            if (!hw) return text;
+            return text.split(/(\s+)/).map(t => stripTatweel(t) === hw ? `<span class="name-hl">${t}</span>` : t).join('');
+        }
+
+        function formatQuatrainSegmentWords(text) {
+            return `<span class="quatrain-segment" data-raw="${text.trim()}">${highlightHTML(text.trim())}</span>`;
         }
 
         function balanceQuatrainColumnsWithKashida() {
@@ -1878,7 +1892,7 @@
             rows.forEach(row => {
                 row.querySelectorAll('.quatrain-segment').forEach(seg => {
                     seg.style.width = 'auto';
-                    seg.textContent = seg.dataset.raw;
+                    seg.innerHTML = highlightHTML(seg.dataset.raw);
                 });
             });
 
@@ -1895,9 +1909,7 @@
                 const segs = row.querySelectorAll('.quatrain-segment');
                 segs.forEach((seg, colIdx) => {
                     const domWidth = seg.getBoundingClientRect().width;
-                    const colFont = colIdx === 3
-                        ? `700 ${computed.fontSize} ${computed.fontFamily}`
-                        : fontSpec;
+                    const colFont = fontSpec;
                     const canvasWidth = measurePoetryTextWidth(seg.dataset.raw, colFont);
                     const w = Math.max(domWidth, canvasWidth);
                     if (w > maxColWidths[colIdx]) {
@@ -1917,16 +1929,14 @@
                 const segs = row.querySelectorAll('.quatrain-segment');
                 segs.forEach((seg, colIdx) => {
                     seg.style.width = '100%';
-                    const colFont = colIdx === 3
-                        ? `700 ${computed.fontSize} ${computed.fontFamily}`
-                        : fontSpec;
+                    const colFont = fontSpec;
                     let justified = applyArabicKashidaJustify(seg.dataset.raw, maxColWidths[colIdx], colFont);
-                    seg.textContent = justified;
+                    seg.innerHTML = highlightHTML(justified);
 
                     let guard = 0;
                     while (seg.scrollWidth > maxColWidths[colIdx] + 0.5 && justified.includes('ـ') && guard < 30) {
                         justified = justified.replace('ـ', '');
-                        seg.textContent = justified;
+                        seg.innerHTML = highlightHTML(justified);
                         guard++;
                     }
                 });
@@ -1955,7 +1965,7 @@
                             <span class="verse-separator">❖</span>
                             ${formatQuatrainSegmentWords(verse[2])}
                             <span class="quatrain-dot">•</span>
-                            ${formatQuatrainSegmentWords(verse[3], true)}
+                            ${formatQuatrainSegmentWords(verse[3])}
                         </div>
                     `;
                 }
@@ -2501,7 +2511,9 @@
 
             if (poem.occasion) {
                 const boxW = 567;
-                const lines = pdfWrap(c, poem.occasion, '400 15.3px Amiri, serif', boxW - 46);
+                // الاسم مذكور تحت العنوان، فلا يتكرر داخل نص المناسبة في الملف
+                const occ = poem.occasion.replace(/^من أنفاس[^،]*،/, 'من أنفاسه،');
+                const lines = pdfWrap(c, occ, '400 15.3px Amiri, serif', boxW - 46);
                 const boxH = 16 + 20 + lines.length * 29 + 14;
                 h += 26;
                 if (draw) {
@@ -2516,7 +2528,13 @@
                 }
                 h += boxH + 30;
             } else {
-                h += 22;
+                h += 26;
+                if (draw) {
+                    c.strokeStyle = PDF_C.orn; c.lineWidth = 1; c.beginPath();
+                    c.moveTo(cx - 283.5, y + h); c.lineTo(cx + 283.5, y + h);
+                    c.stroke();
+                }
+                h += 30;
             }
             return h;
         }
@@ -2535,7 +2553,7 @@
                 const f = `400 ${size}px ${fam}`, fb = `700 ${size}px ${fam}`;
                 if (isQ) {
                     cols = [0, 0, 0, 0];
-                    poem.verses.forEach(v => v.forEach((s, i) => { cols[i] = Math.max(cols[i], wOf(s, i === 3 ? fb : f)); }));
+                    poem.verses.forEach(v => v.forEach((s, i) => { cols[i] = Math.max(cols[i], wOf(s, f)); }));
                     if (cols.reduce((a, b) => a + b, 0) + 3 * (size * 0.7 + 20) <= AV) break;
                 } else {
                     let mx = 0;
@@ -2588,9 +2606,6 @@
                     c.fillStyle = PDF_C.orn; c.strokeStyle = PDF_C.rule; c.lineWidth = 1;
                     diamond(cx, ey, 4);
                     c.beginPath(); c.moveTo(cx - 14, ey); c.lineTo(cx - 14 - 120, ey); c.moveTo(cx + 14, ey); c.lineTo(cx + 14 + 120, ey); c.stroke();
-                    c.textAlign = 'center';
-                    c.font = '700 17px Amiri, serif'; c.fillStyle = PDF_C.gold;
-                    c.fillText(poet ? poet.fullName : '', cx, ey + 26);
                     return;
                 }
 
@@ -2611,16 +2626,16 @@
                     const T = L.cols.reduce((a, b) => a + b, 0) + 3 * gp;
                     let xr = cx + T / 2;
                     v.forEach((seg, i) => {
-                        const font = i === 3 ? fb : f;
+                        const font = f;
                         let text = applyArabicKashidaJustify(seg, L.cols[i], font);
                         for (let g = 0; g < 30 && text.includes('ـ') && wOfPdf(text, font) > L.cols[i] + 0.5; g++) text = text.replace('ـ', '');
-                        c.font = font; c.fillStyle = i === 3 ? PDF_C.gold : PDF_C.ink; c.textAlign = 'right';
+                        c.font = font; c.textAlign = 'right';
                         // كما في الموقع (text-align: justify): ما بقي من العرض بعد التطويل يُوزَّع بين الكلمات
                         const qw = text.trim().split(/\s+/).filter(Boolean);
                         const qws = qw.map(w => c.measureText(w).width);
                         const qgap = qw.length > 1 ? Math.max(0, (L.cols[i] - qws.reduce((a, b) => a + b, 0)) / (qw.length - 1)) : 0;
                         let qx = xr;
-                        qw.forEach((w, k) => { c.fillText(w, qx, cy); qx -= qws[k] + qgap; });
+                        qw.forEach((w, k) => { c.fillStyle = (poem.highlightWord && stripTatweel(w) === poem.highlightWord) ? PDF_C.gold : PDF_C.ink; c.fillText(w, qx, cy); qx -= qws[k] + qgap; });
                         xr -= L.cols[i];
                         if (i < 3) {
                             c.fillStyle = PDF_C.orn;
@@ -2686,6 +2701,96 @@
         }
 
         let pdfBusy = false;
+
+        // غلاف مجموعة قصائد الشاعر
+        function pdfCoverPage(poet, count) {
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(PDF_W * PDF_K); cv.height = Math.round(PDF_H * PDF_K);
+            const c = cv.getContext('2d');
+            c.scale(PDF_K, PDF_K);
+            c.fillStyle = '#ffffff'; c.fillRect(0, 0, PDF_W, PDF_H);
+            const cx = PDF_W / 2, cy = PDF_H / 2 + 50;
+            // إطار مزدوج رفيع
+            c.lineWidth = 1.2; c.strokeStyle = PDF_C.orn; c.strokeRect(46, 46, PDF_W - 92, PDF_H - 92);
+            c.lineWidth = 0.7; c.strokeStyle = PDF_C.rule; c.strokeRect(54, 54, PDF_W - 108, PDF_H - 108);
+            c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+
+            const diamond = (x, y, r) => {
+                c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath(); c.fill();
+            };
+            const orn = (y, half) => {
+                c.fillStyle = PDF_C.orn; c.strokeStyle = PDF_C.rule; c.lineWidth = 1;
+                diamond(cx, y, 4.5);
+                c.beginPath(); c.moveTo(cx - 14, y); c.lineTo(cx - 14 - half, y); c.moveTo(cx + 14, y); c.lineTo(cx + 14 + half, y); c.stroke();
+            };
+
+            c.font = '400 25px Amiri, serif'; c.fillStyle = PDF_C.sub;
+            c.fillText('مجموعة من قصائد', cx, cy - 175);
+            orn(cy - 140, 60);
+
+            c.font = '700 28px Amiri, serif'; c.fillStyle = PDF_C.gold;
+            c.fillText(poet.honorific || '', cx, cy - 95);
+
+            let size = 84;
+            while (size > 34) {
+                c.font = `700 ${size}px "Aref Ruqaa", serif`;
+                if (c.measureText(poet.shortName).width <= PDF_W - 2 * PDF_M - 30) break;
+                size -= 2;
+            }
+            c.fillStyle = PDF_C.olive; c.fillText(poet.shortName, cx, cy - 10);
+
+            orn(cy + 70, 130);
+
+            return cv;
+        }
+
+        // تحميل كل قصائد الشاعر في ملف PDF واحد (كل قصيدة تبدأ في صفحة جديدة)
+        async function downloadPoetPdf() {
+            const poet = poetsData.find(p => p.id === state.currentPoetId);
+            const poems = poet ? poemsData.filter(p => p.poetId === poet.id) : [];
+            if (!poet || !poems.length || pdfBusy) return;
+            pdfBusy = true;
+            const btn = document.getElementById('poet-pdf-btn');
+            const label = btn ? btn.querySelector('span') : null;
+            if (btn) btn.disabled = true;
+            try {
+                try {
+                    await Promise.all([
+                        document.fonts.load('400 20px Amiri'), document.fonts.load('700 20px Amiri'),
+                        document.fonts.load('700 20px "Aref Ruqaa"'),
+                        document.fonts.load('400 12px Tajawal'), document.fonts.load('700 12px Tajawal')
+                    ]);
+                } catch (e) {}
+                const jpgs = [];
+                {
+                    const cv = pdfCoverPage(poet, poems.length);
+                    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+                    jpgs.push({ data: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height });
+                    cv.width = cv.height = 0;
+                }
+                for (let k = 0; k < poems.length; k++) {
+                    if (label) label.textContent = `جارٍ التجهيز… ${k + 1} / ${poems.length}`;
+                    const poem = poems[k];
+                    const L = pdfLayout(poem, poet);
+                    const total = L.pages.length;
+                    for (let i = 0; i < total; i++) {
+                        const cv = pdfDrawPage(L, L.pages[i], i + 1, total, poem, poet);
+                        const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+                        jpgs.push({ data: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height });
+                        cv.width = cv.height = 0;
+                    }
+                }
+                const safe = poet.shortName.replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim() || 'قصائد';
+                downloadBlob(buildPdfBlob(jpgs, poet.fullName), `قصائد ${safe}.pdf`);
+                showToast('تم تحميل قصائد الشاعر كملف PDF');
+            } catch (e) {
+                showToast('تعذّر تجهيز الملف، حاول مرة أخرى');
+            } finally {
+                pdfBusy = false;
+                if (btn) btn.disabled = false;
+                if (label) label.textContent = 'تحميل كل القصائد PDF';
+            }
+        }
         async function downloadPoemPdf() {
             const poem = state.currentPoem;
             if (!poem || pdfBusy) return;
