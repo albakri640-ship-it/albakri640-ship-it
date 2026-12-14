@@ -2,8 +2,16 @@
 <html lang="ar" dir="rtl" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ديوان الباكري | قصائد أسرة الباكري</title>
+    <script>
+        // وضع التطبيق: عند فتح الموقع من الأيقونة المثبّتة (أو بإضافة ?app=1 للمعاينة)
+        try {
+            if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]app=1/.test(location.search)) {
+                document.documentElement.classList.add('is-app');
+            }
+        } catch (e) {}
+    </script>
     <script>
         // المظهر المحفوظ إن اختاره الزائر، وإلا يتبع مظهر جهازه (ليلي أو نهاري)
         try {
@@ -335,6 +343,46 @@
 
         .olive-pattern {
             background-image: none;
+        }
+
+
+        /* ===== شكل التطبيق المثبّت فقط (يظهر عند فتح الموقع من الأيقونة) ===== */
+        body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+        .app-nav { display: none; }
+        .is-app .app-nav { display: flex; }
+        .is-app footer { display: none; }
+        .is-app #main-app { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+        #toast { pointer-events: none; }
+        .is-app #toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+        .is-app #main-app > header {
+            background: #2B3D2C !important;
+            border-bottom: 1px solid rgba(181, 142, 88, .55) !important;
+            padding-top: env(safe-area-inset-top);
+            box-shadow: none;
+        }
+        .dark.is-app #main-app > header, .is-app.dark #main-app > header { background: #1F2D20 !important; }
+        .is-app #main-app > header h1 { color: #E6D3A8 !important; }
+        .is-app #main-app > header span.block { color: #CFAF7E !important; }
+        .is-app #main-app > header > div:first-child button { background: rgba(255,255,255,.08) !important; border-color: rgba(181,142,88,.45) !important; color: #E6D3A8 !important; }
+
+        .app-nav {
+            position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+            background: #2B3D2C; border-top: 1px solid rgba(181, 142, 88, .55);
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+            justify-content: space-around; align-items: stretch;
+        }
+        .dark .app-nav { background: #1F2D20; }
+        .app-nav button {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 3px; min-height: 52px; border-radius: 14px; color: #BDB197;
+            font-size: 11px; font-weight: 500; font-family: Tajawal, sans-serif; position: relative;
+            transition: color .2s ease, background-color .2s ease; -webkit-tap-highlight-color: transparent;
+        }
+        .app-nav button svg { width: 22px; height: 22px; }
+        .app-nav button.active { color: #E6D3A8; background: rgba(207, 175, 126, .12); }
+        .app-nav button.active::before {
+            content: ''; position: absolute; top: -7px; left: 50%; width: 22px; height: 2px;
+            margin-left: -11px; border-radius: 2px; background: #CFAF7E;
         }
 
         /* إخفاء شريط التمرير مع إبقاء التمرير فعالاً */
@@ -683,6 +731,26 @@
     <!-- ===================================================================== -->
     <!-- 3. نافذة بطاقة البيت / الرباعية ومعاني الكلمات (Verse Modal)          -->
     <!-- ===================================================================== -->
+    <!-- شريط التنقل السفلي: يظهر في التطبيق المثبّت فقط -->
+    <nav id="app-nav" class="app-nav" aria-label="التنقل الرئيسي">
+        <button type="button" data-nav="home" onclick="appNav('home')" aria-label="الرئيسية">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
+            <span>الرئيسية</span>
+        </button>
+        <button type="button" data-nav="poets" onclick="appNav('poets')" aria-label="الشعراء">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+            <span>الشعراء</span>
+        </button>
+        <button type="button" data-nav="poems" onclick="appNav('poems')" aria-label="القصائد">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.5C10.5 5.3 8.3 4.7 5 4.7v13c3.3 0 5.5.6 7 1.8 1.5-1.2 3.7-1.8 7-1.8v-13c-3.3 0-5.5.6-7 1.8zM12 6.5v13"/></svg>
+            <span>القصائد</span>
+        </button>
+        <button type="button" data-nav="search" onclick="appNav('search')" aria-label="البحث">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+            <span>البحث</span>
+        </button>
+    </nav>
+
     <div id="verse-card-modal" role="dialog" aria-modal="true" onclick="if (event.target === this) closeVerseModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
         <div class="w-full max-w-lg bg-sand-card dark:bg-night-card border border-gold/40 rounded-3xl p-6 shadow-2xl space-y-5">
             <div class="flex items-center justify-between">
@@ -1690,6 +1758,45 @@
         }
 
         window.addEventListener('hashchange', route);
+
+        // ===== شريط التنقل السفلي (التطبيق المثبّت) =====
+        function appNavSet(key) {
+            document.querySelectorAll('#app-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === key));
+        }
+        function appNav(key) {
+            const onHome = !document.getElementById('home-view').classList.contains('hidden');
+            const scrollToSection = (id) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const headerH = document.querySelector('#main-app > header').offsetHeight;
+                window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - headerH - 8, behavior: 'smooth' });
+            };
+            if (key === 'search') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                const inp = document.getElementById('mobile-search-input');
+                if (inp && inp.offsetParent !== null) inp.focus(); else document.getElementById('search-input').focus();
+                appNavSet('search');
+                return;
+            }
+            const go = () => {
+                if (key === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
+                else scrollToSection(key === 'poets' ? 'poets-section' : 'poems-archive-section');
+                appNavSet(key);
+            };
+            if (onHome) go();
+            else { goTo('#/'); setTimeout(go, 120); }
+        }
+        function appNavSync() {
+            if (!document.documentElement.classList.contains('is-app')) return;
+            if (document.getElementById('home-view').classList.contains('hidden')) { appNavSet(''); return; }
+            const headerH = document.querySelector('#main-app > header').offsetHeight;
+            const line = headerH + window.innerHeight * 0.35;
+            const top = id => { const el = document.getElementById(id); return el ? el.getBoundingClientRect().top : Infinity; };
+            appNavSet(top('poems-archive-section') <= line ? 'poems' : top('poets-section') <= line ? 'poets' : 'home');
+        }
+        window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('is-app')) appNavSync(); }, { passive: true });
+        window.addEventListener('hashchange', () => setTimeout(appNavSync, 150));
+        window.addEventListener('load', () => setTimeout(appNavSync, 300));
 
         function hideAllViews() {
             document.getElementById('home-view').classList.add('hidden');
