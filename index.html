@@ -348,6 +348,8 @@
 
         /* ===== شكل التطبيق المثبّت فقط (يظهر عند فتح الموقع من الأيقونة) ===== */
         body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+        /* الآيفون يكبّر الصفحة عند الضغط على حقل خطه أصغر من 16، فنثبّته على 16 لمنع التكبير */
+        input[type="text"], input[type="search"], textarea { font-size: 16px !important; }
         .app-nav { display: none; }
         .is-app .app-nav { display: flex; }
         .is-app footer { display: none; }
