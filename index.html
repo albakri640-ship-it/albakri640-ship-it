@@ -606,9 +606,9 @@
             <!-- ب. صفحة الشاعر (Poet Profile View)                            -->
             <!-- ============================================================= -->
             <div id="poet-view" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
-                <button onclick="showHomeView()" class="inline-flex items-center gap-2 text-sm font-medium text-olive dark:text-gold-light hover:underline cursor-pointer">
+                <button onclick="goBack()" class="inline-flex items-center gap-2 text-sm font-medium text-olive dark:text-gold-light hover:underline cursor-pointer">
                     <span>→</span>
-                    <span>العودة إلى الرئيسية</span>
+                    <span>رجوع</span>
                 </button>
 
                 <div id="poet-profile-header" class="bg-sand-card dark:bg-night-card border border-gold/40 dark:border-night-border rounded-3xl p-6 sm:p-8 heritage-pattern">
@@ -637,9 +637,9 @@
             <!-- ============================================================= -->
             <div id="poem-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
                 <div class="flex items-center justify-between">
-                    <button onclick="showHomeView()" class="inline-flex items-center gap-2 text-sm font-medium text-olive dark:text-gold-light hover:underline cursor-pointer">
+                    <button onclick="goBack()" class="inline-flex items-center gap-2 text-sm font-medium text-olive dark:text-gold-light hover:underline cursor-pointer">
                         <span>→</span>
-                        <span>العودة إلى الديوان</span>
+                        <span>رجوع</span>
                     </button>
                     <span id="reader-hint" class="text-xs text-ink-muted dark:text-night-muted">انقر على أي بيت للمشاركة أو معاني الكلمات</span>
                 </div>
@@ -1722,12 +1722,23 @@
         //   #/poet/ahmed  صفحة شاعر
         //   #/poem/1      صفحة قصيدة
         // =====================================================================
+        // الصفحات التي تنقّل فيها الزائر داخل الموقع، ليرجع زر «رجوع» إلى الصفحة السابقة فعلاً
+        const navStack = [];
         function goTo(hash) {
             if (location.hash === hash) {
                 route();
             } else {
+                navStack.push(location.hash || '#/');
                 location.hash = hash;   // يضيف سجلاً في تاريخ المتصفح ثم يُطلق hashchange
             }
+        }
+        window.addEventListener('hashchange', () => {
+            // إذا رجع الزائر بزر المتصفح أو الجوال نحذف الصفحة من القائمة أيضاً
+            if (navStack.length && navStack[navStack.length - 1] === (location.hash || '#/')) navStack.pop();
+        });
+        function goBack() {
+            if (navStack.length) history.back();
+            else goTo('#/');   // فُتحت الصفحة مباشرة من رابط: نرجع للرئيسية
         }
 
         function showHomeView() { goTo('#/'); }
