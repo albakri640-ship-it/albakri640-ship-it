@@ -1,6 +1,6 @@
 // يجعل الديوان يعمل بدون إنترنت بعد أول فتح.
 // عند تغيير أي ملف مهم غيّر رقم النسخة أدناه ليحدّث الجميع نسخهم.
-const VERSION = 'diwan-v19';
+const VERSION = 'diwan-v20';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/amiri-regular.woff', 'fonts/amiri-bold.woff',
