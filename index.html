@@ -348,6 +348,23 @@
             .is-app .pg-back { animation: pgBack .24s cubic-bezier(.2,.7,.3,1) backwards; }
         }
 
+
+        /* ===== مراجعة التصميم (ديسمبر) ===== */
+        /* الرباعيات في التطبيق على الجوال: سطران (شطران فوق وشطران تحت) ليكبر الخط */
+        @media (max-width: 639px) {
+            .is-app #verses-container.q2 > .verse-row.quatrain-row { grid-template-columns: var(--q-col-0, max-content) auto var(--q-col-1, max-content); row-gap: 0; padding-block: 0.55rem; }
+            .is-app #verses-container.q2 > .verse-row.quatrain-row > .verse-separator { display: none; }
+            .is-app #verses-container.q2 > .verse-row.quatrain-row + .verse-row.quatrain-row { border-top: 1px dashed rgba(181,142,88,.22); }
+            /* مسافة بين رقم البيت وأول كلمة */
+            .verse-row:has(.verse-num-badge) { padding-inline-start: 1.15rem; }
+        }
+        /* عنوان «القصائد/المفضلة» يظهر في الشريط العلوي؛ لا نكرره تحته */
+        .is-app.inner h3:has(#poems-heading) > span:not(#total-poems-badge) { display: none; }
+        /* إشارة إلى أن شريط الأغراض يُسحب أفقياً */
+        @media (max-width: 767px) {
+            #genre-filters { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px); mask-image: linear-gradient(to right, transparent 0, #000 36px); padding-inline-end: 28px; }
+        }
+
         /* انتقال المظهر الليلي/النهاري بنعومة */
         /* الكشف الدائري بحافة ناعمة متدرجة: نوقف التمازج الافتراضي ونكشف المظهر الجديد بقناع شعاعي */
         @property --reveal-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
@@ -1732,7 +1749,7 @@
                                 ${poet.shortName}
                             </h4>
                             <span class="inline-flex items-center gap-1 text-xs text-ink-muted dark:text-night-muted group-hover:text-gold-dark mt-2">
-                                <span>عرض قصائده</span>
+                                <span>${count > 0 ? 'عرض قصائده' : 'النبذة التعريفية'}</span>
                                 <span>←</span>
                             </span>
                         </div>
@@ -2565,6 +2582,8 @@
             });
 
             void container.offsetWidth;
+            // في وضع السطرين يتشارك المقطعان الأول والثالث عموداً، والثاني والرابع عموداً
+            const twoLine = (() => { const sp = rows[0].querySelector('.verse-separator'); return !!sp && getComputedStyle(sp).display === 'none'; })();
 
             const sampleSeg = rows[0].querySelector('.quatrain-segment');
             if (!sampleSeg) return;
@@ -2586,6 +2605,10 @@
                 });
             });
 
+            if (twoLine) {
+                maxColWidths[0] = maxColWidths[2] = Math.max(maxColWidths[0], maxColWidths[2]);
+                maxColWidths[1] = maxColWidths[3] = Math.max(maxColWidths[1], maxColWidths[3]);
+            }
             // تثبيت عرض كل عمود وتطبيق التطويل العربي الدقيق ليطابق العرض الكامل للعمود
             for (let c = 0; c < 4; c++) {
                 if (maxColWidths[c] > 0) {
@@ -2790,7 +2813,8 @@
             };
 
             // أكبر حجم لا يُخرج الشطرين عن عمودهما (فلا تتداخل الكلمات ولا تختل الوزنية)
-            const fitKey = state.currentPoem.id + '|' + Math.round(container.getBoundingClientRect().width) + '|' + state.numberingMode + '|' + (document.fonts && document.fonts.status);
+            const computeFit = () => {
+            const fitKey = state.currentPoem.id + '|' + Math.round(container.getBoundingClientRect().width) + '|' + state.numberingMode + '|' + container.classList.contains('q2') + '|' + (document.fonts && document.fonts.status);
             window._fitCache = window._fitCache || {};
             let fit = FONT_MIN, shrink = 0, lastKey = null;
             const cached = window._fitCache[fitKey];
@@ -2812,6 +2836,25 @@
                 }
                 fit = Math.max(fit, 0);
                 window._fitCache[fitKey] = { fit, shrink };
+            }
+                return { fit, shrink, lastKey };
+            };
+            container.classList.remove('q2');
+            const q2Key = state.currentPoem.id + '|' + Math.round(container.getBoundingClientRect().width) + '|' + state.numberingMode;
+            window._q2Cache = window._q2Cache || {};
+            let fit, shrink, lastKey;
+            if (window._q2Cache[q2Key]) { container.classList.add('q2'); ({ fit, shrink, lastKey } = computeFit()); }
+            else {
+                ({ fit, shrink, lastKey } = computeFit());
+                // الرباعيات الطويلة في التطبيق على الجوال: إن صغر الخط كثيراً في سطر واحد نعرضها في سطرين
+                if (isQuatrain && lastKey !== null && document.documentElement.classList.contains('is-app') && window.matchMedia('(max-width: 639px)').matches) {
+                    const seg = container.querySelector('.quatrain-segment');
+                    if (shrink || (seg && parseFloat(getComputedStyle(seg).fontSize) < 13)) {
+                        container.classList.add('q2');
+                        if (document.fonts && document.fonts.status === 'loaded') window._q2Cache[q2Key] = true;
+                        ({ fit, shrink, lastKey } = computeFit());
+                    }
+                }
             }
             fit = Math.max(fit, 0);
             const effective = shrink ? 0 : Math.min(state.fontScaleOffset, fit);
