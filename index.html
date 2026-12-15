@@ -19,7 +19,7 @@
         try {
             var t = null; try { t = localStorage.getItem('themeChoice'); } catch (e) {}
             var dark = t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            if (dark) document.documentElement.classList.add('dark');
+            if (dark) { document.documentElement.classList.add('dark'); document.documentElement.classList.remove('light'); }
         } catch (e) {}
     </script>
 
@@ -50,7 +50,7 @@
     <!-- أيقونة التبويب: الريشة الذهبية على خلفية زيتونية -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B3D2C'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='13' fill='none' stroke='%23B58E58' stroke-width='2'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%23CFAF7E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8L2 22M17.5 15H9'/%3E%3C/g%3E%3C/svg%3E">
     
-    <!-- الخطوط والتنسيق محفوظة داخل المشروع (مجلدا fonts و vendor) فلا يعتمد الموقع على الإنترنت لعرض شكله -->
+    <!-- الخطوط والتنسيق محفوظة داخل المشروع (مجلد fonts وتنسيقات مضمّنة) فلا يعتمد الموقع على الإنترنت لعرض شكله -->
     <link rel="preload" href="fonts/amiri-regular.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="fonts/aref-ruqaa-bold.woff" as="font" type="font/woff" crossorigin>
 
@@ -627,7 +627,7 @@
         </div>
 
         <!-- الشريط العلوي (Navigation Bar) -->
-        <header class="sticky top-0 z-30 bg-sand-card/95 dark:bg-night-card/95 backdrop-blur-md border-b border-sand-border dark:border-night-border shadow-2xs">
+        <header class="sticky top-0 z-30 bg-sand-card/95 dark:bg-night-card/95 backdrop-blur-md border-b border-sand-border dark:border-night-border">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
                 
                 <button type="button" id="drawer-btn" onclick="openDrawer()" aria-label="القائمة" aria-expanded="false" class="app-only-btn">
@@ -636,7 +636,7 @@
 
                 <!-- الشعار والريشة الذهبية -->
                 <div onclick="showHomeView()" class="flex items-center gap-2.5 cursor-pointer group shrink-0">
-                    <div class="w-10 h-10 rounded-xl bg-olive text-gold border border-gold/40 flex items-center justify-center group-hover:scale-105 transition shadow-xs">
+                    <div class="w-10 h-10 rounded-xl bg-olive text-gold border border-gold/40 flex items-center justify-center group-hover:scale-105 transition">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5zM16 8L2 22M17.5 15H9"/>
                         </svg>
@@ -978,7 +978,7 @@
 
 
 
-    <div id="verse-card-modal" role="dialog" aria-modal="true" onclick="if (event.target === this) closeVerseModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div id="verse-card-modal" role="dialog" aria-modal="true" onclick="if (event.target === this) closeVerseModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
         <div class="w-full max-w-lg bg-sand-card dark:bg-night-card border border-gold/40 rounded-3xl p-6 shadow-2xl space-y-5">
             <div class="flex items-center justify-between">
                 <h3 id="modal-card-title" class="text-base font-bold text-olive dark:text-gold-light">خيارات البيت</h3>
@@ -1637,6 +1637,7 @@
             const html = document.documentElement;
             const apply = () => {
                 const isDark = html.classList.toggle('dark');
+                html.classList.toggle('light', !isDark);
                 try { localStorage.setItem('themeChoice', isDark ? 'dark' : 'light'); } catch (e) {}
                 document.getElementById('sun-icon').classList.toggle('hidden', !isDark);
                 document.getElementById('moon-icon').classList.toggle('hidden', isDark);
@@ -1686,6 +1687,7 @@
         // =====================================================================
         function syncThemeIcons() {
             const isDark = document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('light', !isDark);
             document.getElementById('sun-icon').classList.toggle('hidden', !isDark);
             document.getElementById('moon-icon').classList.toggle('hidden', isDark);
             if (document.documentElement.classList.contains('is-app')) {
@@ -1737,7 +1739,7 @@
                 const countText = count > 0 ? poemsCountLabel(count) : 'قريباً';
                 return `
                     <a href="#/poet/${encodeURIComponent(poet.id)}" 
-                        class="poet-card group p-5 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex items-center gap-4 shadow-2xs">
+                        class="poet-card group p-5 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex items-center gap-4">
                         <!-- إطار قوسي أنيق بحرف الشاعر -->
                         <div class="w-16 h-20 rounded-t-full rounded-b-xl bg-gradient-to-b from-sand-deep to-sand-light dark:from-olive-dark dark:to-night-bg border border-gold/40 flex flex-col items-center justify-center shrink-0 text-olive dark:text-gold-light">
                             <span class="font-ruqaa text-2xl font-bold">${poet.shortName.charAt(0)}</span>
@@ -1865,7 +1867,7 @@
                     return;
                 }
                 const why = state.searchQuery
-                    ? `لا توجد نتائج مطابقة لعبارة البحث «${state.searchQuery}».`
+                    ? `لا توجد نتائج مطابقة لعبارة البحث «${escapeHtml(state.searchQuery)}».`
                     : 'لا توجد قصائد في هذا التصنيف بعد.';
                 container.innerHTML = `
                     <div class="col-span-full py-12 text-center bg-sand-card dark:bg-night-card rounded-3xl border border-sand-border dark:border-night-border space-y-2">
@@ -1902,7 +1904,7 @@
 
                 return `
                     <a href="#/poem/${poem.id}" 
-                        class="poem-card group p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex flex-col justify-between shadow-2xs">
+                        class="poem-card group p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
                                 <span class="text-xs font-bold text-olive dark:text-gold-light">${poet ? poet.fullName : ''}</span>
@@ -1962,6 +1964,8 @@
         // =====================================================================
         // نظام البحث الذكي الفوري والقائمة المنسدلة
         // =====================================================================
+        function escapeHtml(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
         function handleSearch(val) {
             state.searchQuery = val.trim();
             document.getElementById('search-input').value = val;
@@ -2000,7 +2004,7 @@
             let html = '';
 
             if (matchedPoets.length === 0 && matchedPoems.length === 0) {
-                html = `<div class="p-4 text-center text-xs text-ink-muted dark:text-night-muted">لا توجد نتائج مطابقة لـ «${rawQuery}»</div>`;
+                html = `<div class="p-4 text-center text-xs text-ink-muted dark:text-night-muted">لا توجد نتائج مطابقة لـ «${escapeHtml(rawQuery)}»</div>`;
             } else {
                 if (matchedPoets.length > 0) {
                     html += `<div class="px-3.5 py-2 bg-sand-light/70 dark:bg-night-bg/70 text-[11px] font-bold text-gold-dark dark:text-gold">الشعراء</div>`;

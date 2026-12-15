@@ -1,6 +1,6 @@
 // يجعل الديوان يعمل بدون إنترنت بعد أول فتح.
 // عند تغيير أي ملف مهم غيّر رقم النسخة أدناه ليحدّث الجميع نسخهم.
-const VERSION = 'diwan-v16';
+const VERSION = 'diwan-v17';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/amiri-regular.woff', 'fonts/amiri-bold.woff',
@@ -39,8 +39,7 @@ self.addEventListener('fetch', e => {
   // بقية الملفات (خطوط وصور): المحفوظ أولاً
   e.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(VERSION).then(c => c.put(req, copy));
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }))
   );
