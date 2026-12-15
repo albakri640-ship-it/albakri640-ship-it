@@ -439,8 +439,8 @@
         .tb-sp { width: 46px; flex: none; }
         .is-app button[onclick="goBack()"]:not(#tb-back) { display: none; }
         .is-app.search-open #mobile-search-wrap { display: block; }
-        .is-app.search-open #search-btn { background: #2B3D2C; color: #E6D3A8; border-color: transparent; }
-        .is-app.search-open.dark #search-btn { background: #CFAF7E; color: #1F2D20; }
+        html.is-app.search-open #main-app > header #search-btn { background: #B58E58 !important; color: #1F2D20 !important; border-color: transparent !important; }
+        html.is-app.search-open.dark #main-app > header #search-btn { background: #CFAF7E !important; color: #1F2D20 !important; }
         .is-app #poet-mawlid { display: none !important; }
         .is-app .app-nav { display: none !important; }
         .is-app #main-app { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
@@ -497,12 +497,6 @@
         .is-app .poem-card .poem-foot { margin-top: 8px; padding-top: 8px; }
         .is-app .poem-card .read-more { display: none; }
         /* شريط التنقل: كبسولة عائمة */
-        .is-app .app-nav { inset-inline: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); border: 1px solid rgba(181,142,88,.55); border-radius: 26px; padding: 5px 6px; box-shadow: 0 10px 28px -10px rgba(20,26,21,.55); }
-        .is-app .app-nav button { min-height: 50px; border-radius: 20px; }
-        .is-app .app-nav button.active { background: rgba(207,175,126,.18); }
-        .is-app .app-nav button.active::before { display: none; }
-        .is-app #main-app { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-        .is-app #toast { bottom: calc(104px + env(safe-area-inset-bottom)); }
 
 
         /* ===== القائمة الرئيسية للتطبيق: ثلاثة شعراء، المولد، جميع القصائد ===== */
@@ -537,7 +531,7 @@
         .is-app.dark .app-only-btn { color: #E6D3A8; }
         .app-only-btn svg { width: 22px; height: 22px; }
         /* الشعار على اليمين، والبحث ثم زر القائمة على اليسار */
-        .is-app #main-app > header > div:first-child > div:nth-child(3) { order: 1; }
+        .is-app #main-app > header > div:first-child > div:nth-child(2) { order: 1; }
         .is-app #search-btn { order: 2; margin-inline-start: auto; }
         .is-app #drawer-btn { order: 3; margin-inline-end: 0; margin-inline-start: 0; }
         #app-drawer-bg, #app-drawer { display: none; }
@@ -2280,6 +2274,7 @@
             if (!document.getElementById('poem-view').classList.contains('hidden')) { updateNumberingButtonLabel(); renderPoemVerses(); }
         }
         function openDrawer() {
+            closeSearch();
             renderDrawer();
             document.documentElement.classList.add('drawer-open');
             document.getElementById('app-drawer').setAttribute('aria-hidden', 'false');
@@ -2291,10 +2286,18 @@
             const b = document.getElementById('drawer-btn'); if (b) b.setAttribute('aria-expanded', 'false');
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+        // إغلاق شريط البحث في التطبيق (يمسح النص أيضاً)
+        function closeSearch() {
+            const html = document.documentElement;
+            if (!html.classList.contains('search-open')) return;
+            if (state.searchQuery) clearSearch(); else hideSearchDropdowns();
+            html.classList.remove('search-open');
+            const i = document.getElementById('mobile-search-input'); if (i) i.blur();
+        }
         function openSearch() {
             const html = document.documentElement;
             // الضغط على الزر وهو مفتوح (والحقل فارغ) يغلق الحقل
-            if (html.classList.contains('search-open') && !state.searchQuery) { html.classList.remove('search-open'); hideSearchDropdowns(); return; }
+            if (html.classList.contains('search-open')) { closeSearch(); return; }
             html.classList.add('search-open');
             const i = document.getElementById('mobile-search-input'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} }
         }
@@ -2320,9 +2323,6 @@
                 <span class="app-row-c">${poemsCountLabel(poemsOnly().length)}</span><span class="app-row-a">‹</span></a>`);
             el.innerHTML = '<div class="app-menu-list">' + rows.join('') + '</div>';
         }
-        window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('is-app')) appNavSync(); }, { passive: true });
-        window.addEventListener('hashchange', () => setTimeout(appNavSync, 150));
-        window.addEventListener('load', () => setTimeout(appNavSync, 300));
 
         function hideAllViews() {
             document.getElementById('home-view').classList.add('hidden');
@@ -2690,8 +2690,11 @@
                 };
                 // الخيارات من الأكبر إلى الأصغر؛ الملاءمة تتدرج، فنبحث عن أول مقاس يناسب بالبحث الثنائي بدل التجربة واحداً واحداً
                 const cands = [];
-                for (let lv = level; lv >= FONT_MIN; lv -= 2) cands.push([lv, shrink]);
-                for (let f = 0.96; f >= 0.5; f -= 0.04) cands.push([0, f.toFixed(2)]);
+                if (shrink) { for (let f = Number(shrink); f >= 0.4; f -= 0.04) cands.push([0, f.toFixed(2)]); }
+                else {
+                    for (let lv = level; lv >= 0; lv -= 2) cands.push([lv, 0]);
+                    for (let f = 0.96; f >= 0.4; f -= 0.04) cands.push([0, f.toFixed(2)]);
+                }
                 const key = `${Math.round(w.getBoundingClientRect().width)}|${level}|${shrink || 0}`;
                 window._mwFit = window._mwFit || {};
                 let lo = 0, hi = cands.length - 1;
@@ -2708,14 +2711,27 @@
                 const segs = Array.from(box.querySelectorAll('.mw-cseg'));
                 if (!segs.length) return;
                 box.style.removeProperty('--cw');
-                segs.forEach(sg => { sg.style.width = 'auto'; sg.textContent = sg.dataset.raw; });
-                void box.offsetWidth;
-                const cs = getComputedStyle(segs[0]);
-                const font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-                let maxW = 0;
-                segs.forEach(sg => { maxW = Math.max(maxW, Math.ceil(Math.max(sg.getBoundingClientRect().width, measurePoetryTextWidth(sg.dataset.raw, font)))); });
+                box.style.removeProperty('font-size');
+                const row = box.querySelector('.mw-crow'), sep = row && row.querySelector('.verse-separator');
+                const measure = () => {
+                    segs.forEach(sg => { sg.style.width = 'auto'; sg.textContent = sg.dataset.raw; });
+                    void box.offsetWidth;
+                    const cs = getComputedStyle(segs[0]);
+                    const font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                    let maxW = 0;
+                    segs.forEach(sg => { maxW = Math.max(maxW, Math.ceil(Math.max(sg.getBoundingClientRect().width, measurePoetryTextWidth(sg.dataset.raw, font)))); });
+                    const gap = row ? (parseFloat(getComputedStyle(row).columnGap) || 0) : 0;
+                    const room = Math.floor((box.getBoundingClientRect().width - (sep ? sep.getBoundingClientRect().width : 0) - 2 * gap - 4) / 2);
+                    return { font, maxW, room, fs: parseFloat(cs.fontSize) };
+                };
+                let m = measure();
+                for (let k = 0; k < 4 && m.maxW > m.room; k++) {   // العمودان أعرض من البطاقة: نصغّر خط هذا الجزء بقدر الحاجة
+                    box.style.fontSize = (m.fs * m.room / m.maxW * 0.98).toFixed(2) + 'px';
+                    m = measure();
+                }
+                const { font, maxW } = m;
                 const avail = box.getBoundingClientRect().width - 90;
-                const W = Math.min(maxW + 26, Math.max(maxW, Math.floor(avail / 2)));
+                const W = Math.min(maxW + 26, Math.max(maxW, Math.floor(avail / 2)), Math.max(maxW, m.room));
                 box.style.setProperty('--cw', W + 'px');
                 segs.forEach(sg => {
                     sg.style.width = '100%';
