@@ -9,6 +9,8 @@
         try {
             if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]app=1/.test(location.search)) {
                 document.documentElement.classList.add('is-app');
+                var vp = document.querySelector('meta[name=viewport]');
+                if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
             }
         } catch (e) {}
     </script>
@@ -447,7 +449,9 @@
 
 
         /* ===== تصميم التطبيق المثبّت: واجهة قراءة (الهوية نفسها، التخطيط مختلف) ===== */
+        .is-app, .is-app body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
         .is-app { --app-paper: #F3EEE3; }
+        .is-app #reader-settings-grp { display: none; }
         .is-app.dark { --app-paper: #121613; }
         .is-app body { background: var(--app-paper); }
         .is-app #main-app > header { background: var(--app-paper) !important; border-bottom: 0 !important; box-shadow: none; }
@@ -863,7 +867,7 @@
 
                     <!-- شريط أدوات القراءة -->
                     <div class="px-4 sm:px-8 py-3 bg-sand-light/70 dark:bg-night-bg/60 border-b border-sand-border dark:border-night-border flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2">
+                        <div id="reader-settings-grp" class="flex items-center gap-2">
                             <div class="flex items-center rounded-full border border-sand-border dark:border-night-border bg-sand-card dark:bg-night-card overflow-hidden">
                                 <button id="font-minus-btn" onclick="changeFontSize(-2)" title="تصغير الخط" class="px-3 py-1.5 text-xs font-bold hover:bg-gold/10 transition cursor-pointer">A-</button>
                                 <span class="px-2 text-[11px] text-ink-muted dark:text-night-muted border-x border-sand-border dark:border-night-border">حجم الخط</span>
@@ -1676,6 +1680,8 @@
 
         function initApp() {
             state.fontScaleOffset = loadFontLevel();
+            // في التطبيق المثبّت: دائماً أكبر خط يتسع للشاشة (لا خيار لحجم الخط هنا)
+            if (document.documentElement.classList.contains('is-app')) state.fontScaleOffset = FONT_MAX;
             // نحمّل الخطوط المستخدمة في القراءة مسبقاً كي لا تُرسم القصيدة مرتين عند فتحها
             try { if (document.fonts && document.fonts.load) ['400 20px Amiri', '700 20px Amiri', '400 20px "Aref Ruqaa"', '700 20px "Aref Ruqaa"', '400 16px Tajawal', '500 16px Tajawal', '700 16px Tajawal'].forEach(f => document.fonts.load(f, 'ابجد')); } catch (e) {}
             try { const nm = localStorage.getItem('poemNumbering'); if (['every5','all','none'].includes(nm)) state.numberingMode = nm; } catch (e) {}
@@ -2161,12 +2167,8 @@
             if (!d) return;
             const m = themeMode();
             const opt = (k, ic, t) => `<button type="button" role="radio" aria-checked="${m === k}" class="dr-opt${m === k ? ' on' : ''}" onclick="setThemeMode('${k}')"><span>${ic}</span><b>${t}</b></button>`;
-            const lvl = Math.min(FONT_MAX, Math.max(FONT_MIN, state.fontScaleOffset));
-            const steps = [-2, 0, 2, 4, 6];
-            const dots = steps.map(v => `<i class="${v <= lvl ? 'on' : ''}"></i>`).join('');
             const nm = state.numberingMode;
             const nopt = (k, t) => `<button type="button" role="radio" aria-checked="${nm === k}" class="dr-opt dr-opt-s${nm === k ? ' on' : ''}" onclick="setNumbering('${k}')"><b>${t}</b></button>`;
-            const sample = poemsData[0] && poemsData[0].verses[0] ? poemsData[0].verses[0] : ['الباكري مثل له', 'أبيات زينه سهله'];
             d.innerHTML = `
                 <div class="dr-head"><div><b>الإعدادات</b></div><button type="button" class="dr-x" onclick="closeDrawer()" aria-label="إغلاق">×</button></div>
 
@@ -2177,23 +2179,14 @@
                 <p class="dr-hint">${m === 'auto' ? 'يتبع مظهر جهازك، فيتحول بين الفاتح والداكن معه.' : m === 'dark' ? 'المظهر الداكن ثابت حتى تغيّره.' : 'المظهر الفاتح ثابت حتى تغيّره.'}</p>
 
                 <div class="dr-sep"></div>
-                <h4 class="dr-title">حجم خط القصائد</h4>
-                <div class="dr-font">
-                    <button type="button" onclick="setFontLevelDelta(-2)" ${lvl <= FONT_MIN ? 'disabled' : ''} aria-label="تصغير">A-</button>
-                    <div class="dr-dots">${dots}</div>
-                    <button type="button" onclick="setFontLevelDelta(2)" ${lvl >= FONT_MAX ? 'disabled' : ''} aria-label="تكبير">A+</button>
-                </div>
-                <div class="dr-sample" style="font-size:${(17 + lvl * 1.6).toFixed(1)}px">${sample[0]}<br>${sample[1] || ''}</div>
-
-                <div class="dr-sep"></div>
                 <h4 class="dr-title">ترقيم الأبيات</h4>
                 <div class="dr-switch" role="radiogroup" aria-label="ترقيم الأبيات">
                     ${nopt('every5', 'كل 5 أبيات')}${nopt('all', 'كل بيت')}${nopt('none', 'بدون')}
                 </div>`;
         }
-        function setFontLevelDelta(delta) {
-            state.fontScaleOffset = Math.min(FONT_MAX, Math.max(FONT_MIN, state.fontScaleOffset + delta));
-            try { localStorage.setItem('poemFontLevel', String(state.fontScaleOffset)); } catch (e) {}
+        function setFontLevel(level) {
+            state.fontScaleOffset = level;
+            try { localStorage.setItem('poemFontLevel', String(level)); } catch (e) {}
             state.fontEffective = undefined;
             renderDrawer();
             if (!document.getElementById('poem-view').classList.contains('hidden')) renderPoemVerses();
@@ -2708,6 +2701,8 @@
             }
             fit = Math.max(fit, 0);
             const effective = shrink ? 0 : Math.min(state.fontScaleOffset, fit);
+            // على الشاشات الضيقة (الخط مصغّر أصلاً) يصغّر خيار «صغير» الخط درجة إضافية، أما «كبير» فلا مكان له
+            if (shrink && state.fontScaleOffset < 0) shrink = Math.max(0.5, shrink * 0.9).toFixed(2);
             paint(effective, shrink || 0);
             state.fontShrunk = !!shrink;
             state.fontEffective = effective;
