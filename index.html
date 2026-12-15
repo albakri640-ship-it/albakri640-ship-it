@@ -454,7 +454,8 @@
         .is-app #reader-settings-grp { display: none; }
         .is-app #mobile-search-wrap { display: none; }
         .is-app.search-open #mobile-search-wrap { display: block; }
-        .is-app.search-open #search-btn { display: none; }
+        .is-app.search-open #search-btn { background: #2B3D2C; color: #E6D3A8; border-color: transparent; }
+        .is-app.search-open.dark #search-btn { background: #CFAF7E; color: #1F2D20; }
         .is-app #poet-mawlid { display: none !important; }
         .is-app .app-nav { display: none !important; }
         .is-app #main-app { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
@@ -2257,7 +2258,10 @@
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
         function openSearch() {
-            document.documentElement.classList.add('search-open');
+            const html = document.documentElement;
+            // الضغط على الزر وهو مفتوح (والحقل فارغ) يغلق الحقل
+            if (html.classList.contains('search-open') && !state.searchQuery) { html.classList.remove('search-open'); hideSearchDropdowns(); return; }
+            html.classList.add('search-open');
             setTimeout(() => { const i = document.getElementById('mobile-search-input'); if (i) i.focus(); }, 60);
         }
         function renderAppMenu() {
@@ -2280,8 +2284,7 @@
             rows.push(`<a href="#/poems" class="app-row"><span class="app-badge">❖</span>
                 <span class="app-row-t"><small>الديوان</small><b>جميع القصائد</b></span>
                 <span class="app-row-c">${poemsCountLabel(poemsOnly().length)}</span><span class="app-row-a">‹</span></a>`);
-            const sr = '<button type="button" class="app-search-row" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg><span>ابحث في القصائد والأبيات...</span></button>';
-            el.innerHTML = '<div class="app-menu-list">' + sr + rows.join('') + '</div>';
+            el.innerHTML = '<div class="app-menu-list">' + rows.join('') + '</div>';
         }
         window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('is-app')) appNavSync(); }, { passive: true });
         window.addEventListener('hashchange', () => setTimeout(appNavSync, 150));
