@@ -452,6 +452,24 @@
         .is-app, .is-app body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
         .is-app { --app-paper: #F3EEE3; }
         .is-app #reader-settings-grp { display: none; }
+        .is-app #mobile-search-wrap { display: none; }
+        .is-app.search-open #mobile-search-wrap { display: block; }
+        .is-app.search-open #search-btn { display: none; }
+        .is-app #poet-mawlid { display: none !important; }
+        .is-app .app-nav { display: none !important; }
+        .is-app #main-app { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+        .is-app #toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
+        .is-app button[onclick="goBack()"] { min-height: 44px; padding-inline: 10px; margin-inline-start: -10px; }
+        .app-search-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 16px; min-height: 52px; border-radius: 26px; background: #FAF7F2; border: 1px solid #DFD5C5; color: #8a8378; font-size: 15px; margin-bottom: 10px; }
+        .dark .app-search-row { background: #1B1F1C; border-color: #2D332E; }
+        .app-search-row svg { width: 20px; height: 20px; color: #8E6B3B; flex: none; }
+        .fav-star { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; color: #B58E58; margin: -8px; -webkit-tap-highlight-color: transparent; }
+        .fav-star.on { color: #8E6B3B; }
+        .dark .fav-star.on { color: #E6D3A8; }
+        /* الوضع الأفقي للجوال: مساحة كافية للرقم كي لا يلتصق ببداية الأبيات */
+        @media (min-width: 640px) and (max-width: 1023px) {
+            .verse-row:has(.verse-num-badge) { padding-inline-start: 2.4rem; }
+        }
         .is-app #copy-link-btn { display: none; }
         .is-app #fav-btn, .is-app #pdf-btn, .is-app #copy-full-btn { white-space: nowrap; padding-inline: 12px; min-height: 40px; }
         .is-app #fav-btn, .is-app #pdf-btn, .is-app #copy-full-btn { flex: 1 1 auto; justify-content: center; }
@@ -491,7 +509,7 @@
         .is-app .poem-card h4 { font-size: 1.35rem; margin-bottom: 0; }
         .is-app .poem-card .poem-snippet { display: none; }
         .is-app .poem-card .poem-foot { margin-top: 8px; padding-top: 8px; }
-        .is-app .poem-card .poem-foot span:last-child { display: none; }
+        .is-app .poem-card .read-more { display: none; }
         /* شريط التنقل: كبسولة عائمة */
         .is-app .app-nav { inset-inline: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); border: 1px solid rgba(181,142,88,.55); border-radius: 26px; padding: 5px 6px; box-shadow: 0 10px 28px -10px rgba(20,26,21,.55); }
         .is-app .app-nav button { min-height: 50px; border-radius: 20px; }
@@ -532,9 +550,13 @@
         .is-app .app-only-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; flex: none; color: #2B3D2C; background: transparent; border: 1px solid rgba(181,142,88,.55); margin-inline-end: -2px; }
         .is-app.dark .app-only-btn { color: #E6D3A8; }
         .app-only-btn svg { width: 22px; height: 22px; }
+        /* الشعار على اليمين، والبحث ثم زر القائمة على اليسار */
+        .is-app #main-app > header > div:first-child > div:nth-child(3) { order: 1; }
+        .is-app #search-btn { order: 2; margin-inline-start: auto; }
+        .is-app #drawer-btn { order: 3; margin-inline-end: 0; margin-inline-start: 0; }
         #app-drawer-bg, #app-drawer { display: none; }
         .is-app #app-drawer-bg { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(15,20,16,.55); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
-        .is-app #app-drawer { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; right: 0; z-index: 61; width: min(82vw, 330px); background: #F3EEE3; border-left: 1px solid rgba(181,142,88,.6); transform: translateX(105%); transition: transform .28s cubic-bezier(.3,.8,.3,1); padding: calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)); overflow-y: auto; box-shadow: -14px 0 40px -16px rgba(0,0,0,.5); visibility: hidden; }
+        .is-app #app-drawer { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 61; width: min(82vw, 330px); background: #F3EEE3; border-right: 1px solid rgba(181,142,88,.6); transform: translateX(-105%); transition: transform .28s cubic-bezier(.3,.8,.3,1); padding: calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)); overflow-y: auto; box-shadow: 14px 0 40px -16px rgba(0,0,0,.5); visibility: hidden; }
         .is-app.dark #app-drawer { background: #161B17; }
         .is-app.drawer-open #app-drawer-bg { opacity: 1; pointer-events: auto; }
         .is-app.drawer-open #app-drawer { transform: none; visibility: visible; }
@@ -616,6 +638,10 @@
                     </div>
                 </div>
 
+                <button type="button" id="search-btn" onclick="openSearch()" aria-label="بحث" class="app-only-btn" style="margin-inline-start:auto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+                </button>
+
                 <!-- شريط البحث الفوري الذكي -->
                 <div class="hidden md:flex flex-1 max-w-sm relative">
                     <div class="relative w-full">
@@ -642,7 +668,7 @@
 
                 <!-- زر الوضع الليلي -->
                 <div id="theme-btn-wrap" class="flex items-center gap-2">
-                    <button onclick="toggleDarkMode(event)" title="تبديل المظهر الليلي والنهاري" aria-label="تبديل المظهر الليلي والنهاري" class="hit-44 p-2 rounded-full border border-sand-border dark:border-night-border hover:bg-gold/10 text-ink-muted dark:text-night-muted transition cursor-pointer">
+                    <button onclick="toggleDarkMode(event)" title="تبديل المظهر بين الداكن والفاتح" aria-label="تبديل المظهر بين الداكن والفاتح" class="hit-44 p-2 rounded-full border border-sand-border dark:border-night-border hover:bg-gold/10 text-ink-muted dark:text-night-muted transition cursor-pointer">
                         <svg id="sun-icon" class="hidden w-4 h-4 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                         <svg id="moon-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                     </button>
@@ -650,7 +676,7 @@
             </div>
 
             <!-- شريط بحث للجوال -->
-            <div class="md:hidden px-4 pb-2.5 relative">
+            <div id="mobile-search-wrap" class="md:hidden px-4 pb-2.5 relative">
                 <div class="relative w-full">
                     <input type="text" id="mobile-search-input" 
                         oninput="handleSearch(this.value)" 
@@ -941,13 +967,7 @@
     <div id="app-drawer-bg" onclick="closeDrawer()"></div>
     <aside id="app-drawer" aria-label="القائمة الجانبية" aria-hidden="true"></aside>
 
-    <nav id="app-nav" class="app-nav" aria-label="التنقل الرئيسي">
-        <button type="button" data-nav="ahmed" onclick="appNav('ahmed')" aria-label="أحمد"><b class="nav-letter">أ</b><span>أحمد</span></button>
-        <button type="button" data-nav="atiq" onclick="appNav('atiq')" aria-label="عاتق"><b class="nav-letter">ع</b><span>عاتق</span></button>
-        <button type="button" data-nav="saleh" onclick="appNav('saleh')" aria-label="صالح"><b class="nav-letter">ص</b><span>صالح</span></button>
-        <button type="button" data-nav="mawlid" onclick="appNav('mawlid')" aria-label="المولد"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5zM17 4.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span>المولد</span></button>
-        <button type="button" data-nav="poems" onclick="appNav('poems')" aria-label="القصائد"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.5C10.5 5.3 8.3 4.7 5 4.7v13c3.3 0 5.5.6 7 1.8 1.5-1.2 3.7-1.8 7-1.8v-13c-3.3 0-5.5.6-7 1.8zM12 6.5v13"/></svg><span>القصائد</span></button>
-    </nav>
+
 
     <div id="verse-card-modal" role="dialog" aria-modal="true" onclick="if (event.target === this) closeVerseModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
         <div class="w-full max-w-lg bg-sand-card dark:bg-night-card border border-gold/40 rounded-3xl p-6 shadow-2xl space-y-5">
@@ -973,8 +993,8 @@
             <!-- 1. قسم مشاركة البيت -->
             <div id="modal-share-panel" class="space-y-4">
                 <div class="flex items-center gap-1 p-1 rounded-full bg-sand-light dark:bg-night-bg border border-sand-border dark:border-night-border w-fit mx-auto">
-                    <button id="theme-day-btn" onclick="setShareTheme('day')" class="px-4 py-1 rounded-full text-xs font-bold cursor-pointer transition">نهارية</button>
-                    <button id="theme-night-btn" onclick="setShareTheme('night')" class="px-4 py-1 rounded-full text-xs font-bold cursor-pointer transition">ليلية</button>
+                    <button id="theme-day-btn" onclick="setShareTheme('day')" class="px-4 py-1 rounded-full text-xs font-bold cursor-pointer transition">فاتحة</button>
+                    <button id="theme-night-btn" onclick="setShareTheme('night')" class="px-4 py-1 rounded-full text-xs font-bold cursor-pointer transition">داكنة</button>
                 </div>
 
                 <div id="share-card" class="share-card">
@@ -1893,7 +1913,7 @@
 
                         <div class="poem-foot mt-4 pt-3 border-t border-sand-border/60 dark:border-night-border flex items-center justify-between text-xs text-ink-muted dark:text-night-muted">
                             <span>${countLabel}</span>
-                            <span class="font-bold text-olive dark:text-gold-light group-hover:translate-x-[-3px] transition">قراءة القصيدة الكاملة ←</span>
+                            <span class="flex items-center gap-3"><span class="read-more font-bold text-olive dark:text-gold-light group-hover:translate-x-[-3px] transition">قراءة القصيدة الكاملة ←</span>${favStarHTML(poem.id)}</span>
                         </div>
                     </a>
                 `;
@@ -2059,13 +2079,19 @@
             if (location.hash === hash) {
                 route();
             } else {
-                navStack.push(location.hash || '#/');
                 location.hash = hash;   // يضيف سجلاً في تاريخ المتصفح ثم يُطلق hashchange
             }
         }
+        const scrollMem = {};
+        let _wentBack = false;
+        let _lastHash = location.hash || '#/';
+        window.addEventListener('scroll', () => { scrollMem[location.hash || '#/'] = window.scrollY; }, { passive: true });
         window.addEventListener('hashchange', () => {
             // إذا رجع الزائر بزر المتصفح أو الجوال نحذف الصفحة من القائمة أيضاً
-            if (navStack.length && navStack[navStack.length - 1] === (location.hash || '#/')) navStack.pop();
+            const cur = location.hash || '#/';
+            if (navStack.length && navStack[navStack.length - 1] === cur) { navStack.pop(); _wentBack = true; }
+            else navStack.push(_lastHash);   // تنقّل للأمام (برابط أو زر): نتذكر الصفحة السابقة ليرجع إليها زر الرجوع
+            _lastHash = cur;
         });
         function goBack() {
             if (navStack.length) history.back();
@@ -2081,6 +2107,7 @@
         function route() {
             closeVerseModal();
             if (typeof closeDrawer === 'function') closeDrawer();
+            if (!state.searchQuery) document.documentElement.classList.remove('search-open');
             const parts = location.hash.replace(/^#\/?/, '').split('/');
             const page = parts[0];
             const arg = parts[1] ? decodeURIComponent(parts[1]) : '';
@@ -2103,6 +2130,10 @@
                 renderHomeView();
                 document.title = BASE_TITLE;
             }
+            // عند الرجوع نعيد القارئ إلى المكان الذي كان فيه في الصفحة
+            const back = _wentBack; _wentBack = false;
+            const key = location.hash || '#/';
+            if (back && scrollMem[key] > 0) { const y = scrollMem[key]; requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }))); }
             // إعادة تشغيل الدخول الناعم على الصفحة الظاهرة
             const shown = ['home-view', 'poet-view', 'poem-view'].map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
             if (shown) { shown.classList.remove('view-enter'); void shown.offsetWidth; shown.classList.add('view-enter'); }
@@ -2146,6 +2177,16 @@
             updateFavButton();
             renderAppMenu();
             showToast(on ? 'أُضيفت إلى المفضلة' : 'أُزيلت من المفضلة');
+        }
+        function favStarHTML(id) { const on = isFav(id); return `<button type="button" class="fav-star${on ? ' on' : ''}" data-fav="${id}" aria-label="${on ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}" onclick="toggleFavCard(event, ${id})">${on ? '★' : '☆'}</button>`; }
+        function toggleFavCard(ev, id) {
+            ev.preventDefault(); ev.stopPropagation();
+            let ids = favIds(); const on = !ids.includes(id);
+            ids = on ? ids.concat(id) : ids.filter(x => x !== id);
+            try { localStorage.setItem('favPoems', JSON.stringify(ids)); } catch (e) { showToast('تعذّر الحفظ على هذا المتصفح'); return; }
+            showToast(on ? 'أُضيفت إلى المفضلة' : 'أُزيلت من المفضلة');
+            if (state.favsPage) { renderPoemsList(); return; }
+            document.querySelectorAll(`.fav-star[data-fav="${id}"]`).forEach(b => { b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; b.setAttribute('aria-label', on ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'); });
         }
         function updateFavButton() {
             const poem = state.currentPoem, b = document.getElementById('fav-btn'); if (!b || !poem) return;
@@ -2215,6 +2256,10 @@
             const b = document.getElementById('drawer-btn'); if (b) b.setAttribute('aria-expanded', 'false');
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+        function openSearch() {
+            document.documentElement.classList.add('search-open');
+            setTimeout(() => { const i = document.getElementById('mobile-search-input'); if (i) i.focus(); }, 60);
+        }
         function renderAppMenu() {
             const el = document.getElementById('app-menu');
             if (!el) return;
@@ -2235,7 +2280,8 @@
             rows.push(`<a href="#/poems" class="app-row"><span class="app-badge">❖</span>
                 <span class="app-row-t"><small>الديوان</small><b>جميع القصائد</b></span>
                 <span class="app-row-c">${poemsCountLabel(poemsOnly().length)}</span><span class="app-row-a">‹</span></a>`);
-            el.innerHTML = '<div class="app-menu-list">' + rows.join('') + '</div>';
+            const sr = '<button type="button" class="app-search-row" onclick="openSearch()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg><span>ابحث في القصائد والأبيات...</span></button>';
+            el.innerHTML = '<div class="app-menu-list">' + sr + rows.join('') + '</div>';
         }
         window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('is-app')) appNavSync(); }, { passive: true });
         window.addEventListener('hashchange', () => setTimeout(appNavSync, 150));
@@ -2309,7 +2355,7 @@
                         <a href="#/poem/${poem.id}" class="block p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer">
                             <div class="flex items-center justify-between text-xs text-ink-muted dark:text-night-muted mb-2">
                                 <span class="text-gold-dark dark:text-gold font-medium">${poem.genre} • ${poem.type}</span>
-                                <span>${countLabel}</span>
+                                <span class="flex items-center gap-2">${countLabel}${favStarHTML(poem.id)}</span>
                             </div>
                             <h4 class="text-2xl font-bold font-poetry mb-2">${poem.title}</h4>
                             <p class="poetry-font text-base text-ink-muted dark:text-night-muted truncate">${previewLine}</p>
