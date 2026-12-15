@@ -1,6 +1,6 @@
 // يجعل الديوان يعمل بدون إنترنت بعد أول فتح.
 // عند تغيير أي ملف مهم غيّر رقم النسخة أدناه ليحدّث الجميع نسخهم.
-const VERSION = 'diwan-v11';
+const VERSION = 'diwan-v12';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'vendor/tailwind-3.4.17.js',

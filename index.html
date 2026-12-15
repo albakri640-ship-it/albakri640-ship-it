@@ -453,6 +453,18 @@
         .is-app { --app-paper: #F3EEE3; }
         .is-app #reader-settings-grp { display: none; }
         .is-app #mobile-search-wrap { display: none; }
+        #app-topbar { display: none; }
+        .is-app.inner #app-topbar { display: flex; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 30; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: var(--app-paper); }
+        .is-app.inner #app-topbar::after { content:''; position:absolute; left:16px; right:16px; bottom:0; height:1px; background: linear-gradient(90deg, transparent, rgba(181,142,88,.7), transparent); }
+        .is-app.inner #main-app > header { display: none; }
+        #tb-back { width: 46px; height: 46px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; color: #2B3D2C; background: #FAF7F2; border: 1px solid rgba(181,142,88,.55); -webkit-tap-highlight-color: transparent; }
+        .dark #tb-back { background: #1B1F1C; color: #E6D3A8; }
+        #tb-back svg { width: 22px; height: 22px; }
+        #tb-back:active { transform: scale(.94); }
+        #tb-title { flex: 1; min-width: 0; text-align: center; font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 22px; line-height: 1.4; color: #2B3D2C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dark #tb-title { color: #E6D3A8; }
+        .tb-sp { width: 46px; flex: none; }
+        .is-app button[onclick="goBack()"]:not(#tb-back) { display: none; }
         .is-app.search-open #mobile-search-wrap { display: block; }
         .is-app.search-open #search-btn { background: #2B3D2C; color: #E6D3A8; border-color: transparent; }
         .is-app.search-open.dark #search-btn { background: #CFAF7E; color: #1F2D20; }
@@ -618,6 +630,15 @@
     <!-- ===================================================================== -->
     <div id="main-app" class="min-h-screen flex flex-col">
         
+        <!-- شريط الصفحات الداخلية في التطبيق: رجوع وعنوان الصفحة -->
+        <div id="app-topbar">
+            <button type="button" id="tb-back" onclick="goBack()" aria-label="رجوع">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div id="tb-title"></div>
+            <span class="tb-sp"></span>
+        </div>
+
         <!-- الشريط العلوي (Navigation Bar) -->
         <header class="sticky top-0 z-30 bg-sand-card/95 dark:bg-night-card/95 backdrop-blur-md border-b border-sand-border dark:border-night-border shadow-2xs">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
@@ -2105,6 +2126,8 @@
 
         const BASE_TITLE = 'ديوان الباكري | قصائد أسرة الباكري';
 
+        function setTopTitle(t) { const e = document.getElementById('tb-title'); if (e) e.textContent = t || ''; }
+
         function route() {
             closeVerseModal();
             if (typeof closeDrawer === 'function') closeDrawer();
@@ -2113,20 +2136,26 @@
             const page = parts[0];
             const arg = parts[1] ? decodeURIComponent(parts[1]) : '';
 
+            const _inner = ['poet', 'poem', 'poems', 'favs'].includes(page) && (page !== 'poet' && page !== 'poem' || arg);
+            document.documentElement.classList.toggle('inner', _inner);
             if (page === 'poet' && arg) {
                 renderPoetProfile(arg);
                 const poet = poetsData.find(p => p.id === arg);
                 document.title = poet ? poet.shortName + ' | ديوان الباكري' : BASE_TITLE;
+                setTopTitle(poet ? poet.shortName : '');
             } else if (page === 'poem' && arg) {
                 renderPoemReader(Number(arg));
                 const poem = poemsData.find(p => p.id === Number(arg));
                 document.title = poem ? poem.title + ' | ديوان الباكري' : BASE_TITLE;
+                setTopTitle(poem ? poem.title : '');
             } else if (page === 'favs') {
                 renderHomeView(false, true);
                 document.title = 'المفضلة | ديوان الباكري';
+                setTopTitle('المفضلة');
             } else if (page === 'poems') {
                 renderHomeView(true);
                 document.title = 'القصائد | ديوان الباكري';
+                setTopTitle('القصائد');
             } else {
                 renderHomeView();
                 document.title = BASE_TITLE;
