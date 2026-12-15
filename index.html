@@ -259,6 +259,14 @@
         .mw-orn span { height: 1px; width: 3.4rem; background: rgba(181, 142, 88, 0.6); }
         .mw-orn i { font-style: normal; font-size: 0.6em; }
         .mw-basmala { text-align: center; font-family: 'Amiri', serif; font-weight: 700; color: #8E6B3B; font-size: 1.25em; margin: 2.4rem 0 1rem; }
+        .mw-card { position: relative; overflow: hidden; border-radius: 1.75rem; background: #2B3D2C; border: 1px solid rgba(181,142,88,0.55); color: #CFAF7E; padding: 2rem 1.5rem; text-align: center; display: block; }
+        .mw-card::before { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(181,142,88,0.28); border-radius: 1.4rem; pointer-events: none; }
+        .mw-card h4 { font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: clamp(1.9rem, 5vw, 2.9rem); line-height: 1.5; color: #E0C79A; }
+        .mw-card .mw-by { font-size: 0.85rem; color: #CFAF7E; margin-top: 0.25rem; }
+        .mw-card .mw-desc { font-size: 0.85rem; line-height: 1.9; color: rgba(240,232,216,0.78); max-width: 34rem; margin: 0.9rem auto 0; }
+        .mw-card .mw-acts { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.3rem; }
+        .mw-card .mw-btn { padding: 0.55rem 1.3rem; min-height: 40px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(181,142,88,0.7); color: #CFAF7E; display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; }
+        .mw-card .mw-btn.main { background: #B58E58; color: #1f2c20; }
         .mw-basmala + .mw-heading { padding-top: 1.9rem; }
         .mw-salla { font-family: 'Amiri', serif; font-weight: 700; font-size: 0.9em; }
         .dark .mw-basmala { color: #CFAF7E; }
@@ -601,6 +609,11 @@
                         </div>
                     </section>
 
+                    <!-- المولد النبوي: عمل مستقل عن القصائد -->
+                    <section id="mawlid-section" class="pt-6 border-t border-sand-border dark:border-night-border">
+                        <div id="mawlid-home"></div>
+                    </section>
+
                     <!-- 3. أرشيف قصائد الديوان الكامل والفلاتر (خزانة القصائد) -->
                     <section id="poems-archive-section" class="space-y-5 pt-6 border-t border-sand-border dark:border-night-border">
                         <div class="text-center space-y-2">
@@ -624,7 +637,6 @@
                                 <button onclick="filterByType('all')" data-type="all" class="type-btn px-3.5 py-1 rounded-full text-xs font-medium bg-olive text-sand-light transition cursor-pointer">الكل</button>
                                 <button onclick="filterByType('نبطي')" data-type="نبطي" class="type-btn px-3.5 py-1 rounded-full text-xs font-medium text-ink-muted dark:text-night-muted hover:text-ink transition cursor-pointer">نبطي</button>
                                 <button onclick="filterByType('فصيح')" data-type="فصيح" class="type-btn px-3.5 py-1 rounded-full text-xs font-medium text-ink-muted dark:text-night-muted hover:text-ink transition cursor-pointer">فصيح</button>
-                                <button onclick="filterByType('مولد')" data-type="مولد" class="type-btn px-3.5 py-1 rounded-full text-xs font-medium text-ink-muted dark:text-night-muted hover:text-ink transition cursor-pointer">مولد</button>
                             </div>
 
                         <!-- فلاتر الأغراض -->
@@ -658,6 +670,8 @@
                 <div id="poet-profile-header" class="bg-sand-card dark:bg-night-card border border-gold/40 dark:border-night-border rounded-3xl p-6 sm:p-8 heritage-pattern">
                     <!-- بيانات الشاعر تُملأ ديناميكياً -->
                 </div>
+
+                <div id="poet-mawlid" class="hidden"></div>
 
                 <div class="space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1544,7 +1558,7 @@
         function renderPoetsGrid() {
             const grid = document.getElementById('poets-grid');
             grid.innerHTML = poetsData.map(poet => {
-                const count = poemsData.filter(p => p.poetId === poet.id).length;
+                const count = poemsOnly().filter(p => p.poetId === poet.id).length;
                 const countText = count > 0 ? poemsCountLabel(count) : 'قريباً';
                 return `
                     <a href="#/poet/${encodeURIComponent(poet.id)}" 
@@ -1604,6 +1618,37 @@
             `;
         }
 
+        const poemsOnly = () => poemsData.filter(p => !isMawlid(p));
+
+        function mawlidCardHTML(poem) {
+            const poet = poetsData.find(x => x.id === poem.poetId);
+            return `
+                <div class="mw-card">
+                    <h4>${poem.title}</h4>
+                    <p class="mw-by">${poet ? poet.fullName : ''}</p>
+                    <p class="mw-desc">مولد نبوي بالنثر المسجوع تتخلله أبيات منظومة، من خطبة المولد وسيرته ﷺ إلى وفاته ودعاء الختم.</p>
+                    <div class="mw-acts">
+                        <a href="#/poem/${poem.id}" class="mw-btn main">قراءة المولد ←</a>
+                        <button type="button" class="mw-btn" onclick="mawlidPdfFromCard(${poem.id})">تحميل PDF</button>
+                    </div>
+                </div>`;
+        }
+
+        function mawlidPdfFromCard(id) {
+            const poem = poemsData.find(p => p.id === id);
+            if (!poem) return;
+            state.currentPoem = poem;
+            downloadPoemPdf();
+        }
+
+        function renderMawlidHome() {
+            const sec = document.getElementById('mawlid-section');
+            const poem = poemsData.find(isMawlid);
+            if (!sec) return;
+            sec.classList.toggle('hidden', !poem);
+            if (poem) document.getElementById('mawlid-home').innerHTML = mawlidCardHTML(poem);
+        }
+
         function renderPoemsList() {
             const container = document.getElementById('poems-list');
             const normQuery = normalizeArabic(state.searchQuery);
@@ -1618,7 +1663,7 @@
                 activeBanner.classList.remove('flex');
             }
 
-            const filtered = poemsData.filter(poem => {
+            const filtered = poemsOnly().filter(poem => {
                 const matchType = state.selectedType === 'all' || poem.type === state.selectedType;
                 const matchGenre = state.selectedGenres.length === 0 || state.selectedGenres.includes(poem.genre);
                 
@@ -1954,6 +1999,7 @@
             hideAllViews();
             document.getElementById('home-view').classList.remove('hidden');
             renderPoemsList();
+            renderMawlidHome();
         }
 
         function renderPoetProfile(poetId) {
@@ -1963,7 +2009,8 @@
             hideAllViews();
             document.getElementById('poet-view').classList.remove('hidden');
 
-            const poetPoems = poemsData.filter(p => p.poetId === poetId);
+            const poetPoems = poemsOnly().filter(p => p.poetId === poetId);
+            const poetMawlid = poemsData.filter(p => p.poetId === poetId && isMawlid(p));
             const bioText = poet.bio ? poet.bio : 'سيتم إضافة النبذة التعريفية للشاعر قريباً بإذن الله.';
 
             document.getElementById('poet-profile-header').innerHTML = `
@@ -2010,12 +2057,16 @@
                     `;
                 }).join('');
             }
+            const pm = document.getElementById('poet-mawlid');
+            pm.classList.toggle('hidden', !poetMawlid.length);
+            pm.innerHTML = poetMawlid.length ? mawlidCardHTML(poetMawlid[0]) : '';
         }
 
         function renderPoemNav(poem) {
             const nav = document.getElementById('poem-nav');
-            const i = poemsData.findIndex(p => p.id === poem.id);
-            const prev = poemsData[i - 1], next = poemsData[i + 1];
+            const seq = isMawlid(poem) ? [] : poemsOnly();
+            const i = seq.findIndex(p => p.id === poem.id);
+            const prev = i > 0 ? seq[i - 1] : null, next = i >= 0 ? seq[i + 1] : null;
             const link = (p, label, arrow, side) => p
                 ? `<a href="#/poem/${p.id}" class="poem-nav-link ${side}"><small>${side === 'text-left' ? label + ' ' + arrow : arrow + ' ' + label}</small><span>${p.title}</span></a>`
                 : '<span aria-hidden="true"></span>';
@@ -3278,7 +3329,7 @@
         async function downloadPoetPdf(all = false) {
             // مجموعات: شاعر واحد، أو كل الشعراء بترتيبهم (أحمد، عاتق، صالح) وكل مجموعة بغلافها
             const groups = (all ? poetsData : poetsData.filter(p => p.id === state.currentPoetId))
-                .map(poet => ({ poet, poems: poemsData.filter(p => p.poetId === poet.id) }))
+                .map(poet => ({ poet, poems: poemsOnly().filter(p => p.poetId === poet.id) }))
                 .filter(g => g.poems.length);
             if (!groups.length || pdfBusy) return;
             const totalPoems = groups.reduce((a, g) => a + g.poems.length, 0);
