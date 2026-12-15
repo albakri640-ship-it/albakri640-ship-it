@@ -358,19 +358,19 @@
 
         /* دخول ناعم للصفحات والبطاقات: ظهور تدريجي مع ارتفاع خفيف وتتابع هادئ */
         @keyframes softRise {
-            from { opacity: 0; transform: translateY(14px); }
+            from { opacity: 0; transform: translateY(8px); }
             to   { opacity: 1; transform: translateY(0); }
         }
         @media (prefers-reduced-motion: no-preference) {
             .view-enter #poets-grid > *, .view-enter #poems-list > *, .view-enter #poet-poems-list > *,
             #poem-view.view-enter > *, #poet-view.view-enter > * {
-                animation: softRise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+                animation: softRise 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
             }
             .view-enter #poets-grid > :nth-child(2), .view-enter #poems-list > :nth-child(2), .view-enter #poet-poems-list > :nth-child(2),
-            #poem-view.view-enter > :nth-child(2), #poet-view.view-enter > :nth-child(2) { animation-delay: 0.09s; }
+            #poem-view.view-enter > :nth-child(2), #poet-view.view-enter > :nth-child(2) { animation-delay: 0.03s; }
             .view-enter #poets-grid > :nth-child(3), .view-enter #poems-list > :nth-child(3), .view-enter #poet-poems-list > :nth-child(3),
-            #poem-view.view-enter > :nth-child(3), #poet-view.view-enter > :nth-child(3) { animation-delay: 0.18s; }
-            .view-enter #poems-list > :nth-child(n+4), .view-enter #poet-poems-list > :nth-child(n+4) { animation-delay: 0.27s; }
+            #poem-view.view-enter > :nth-child(3), #poet-view.view-enter > :nth-child(3) { animation-delay: 0.06s; }
+            .view-enter #poems-list > :nth-child(n+4), .view-enter #poet-poems-list > :nth-child(n+4) { animation-delay: 0.09s; }
         }
 
         /* انتقال المظهر الليلي/النهاري بنعومة */
@@ -1676,6 +1676,8 @@
 
         function initApp() {
             state.fontScaleOffset = loadFontLevel();
+            // نحمّل الخطوط المستخدمة في القراءة مسبقاً كي لا تُرسم القصيدة مرتين عند فتحها
+            try { if (document.fonts && document.fonts.load) ['400 20px Amiri', '700 20px Amiri', '400 20px "Aref Ruqaa"', '700 20px "Aref Ruqaa"', '400 16px Tajawal', '500 16px Tajawal', '700 16px Tajawal'].forEach(f => document.fonts.load(f, 'ابجد')); } catch (e) {}
             try { const nm = localStorage.getItem('poemNumbering'); if (['every5','all','none'].includes(nm)) state.numberingMode = nm; } catch (e) {}
             syncThemeIcons();
             renderPoetsGrid();
@@ -2244,7 +2246,7 @@
             document.getElementById('home-view').classList.add('hidden');
             document.getElementById('poet-view').classList.add('hidden');
             document.getElementById('poem-view').classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'instant' });
         }
 
         function renderHomeView(poemsPage = false, favs = false) {
@@ -2368,7 +2370,7 @@
             updateNumberingButtonLabel();
             updateFavButton();
             renderPoemVerses();
-            if (document.fonts && document.fonts.ready) {
+            if (document.fonts && document.fonts.ready && document.fonts.status !== 'loaded') {
                 document.fonts.ready.then(() => { if (state.currentPoem === poem) renderPoemVerses(); });
             }
         }
@@ -2601,9 +2603,17 @@
                     balanceQuatrainColumnsWithKashida(w);
                     return !versesOverflow(w, true);
                 };
-                let ok = false;
-                for (let lv = level; lv >= FONT_MIN && !ok; lv -= 2) ok = attempt(lv, shrink);
-                for (let f = 0.96; !ok && f >= 0.5; f -= 0.04) ok = attempt(0, f.toFixed(2));
+                // الخيارات من الأكبر إلى الأصغر؛ الملاءمة تتدرج، فنبحث عن أول مقاس يناسب بالبحث الثنائي بدل التجربة واحداً واحداً
+                const cands = [];
+                for (let lv = level; lv >= FONT_MIN; lv -= 2) cands.push([lv, shrink]);
+                for (let f = 0.96; f >= 0.5; f -= 0.04) cands.push([0, f.toFixed(2)]);
+                const key = `${Math.round(w.getBoundingClientRect().width)}|${level}|${shrink || 0}`;
+                window._mwFit = window._mwFit || {};
+                let lo = 0, hi = cands.length - 1;
+                if (window._mwFit[key] !== undefined) lo = hi = window._mwFit[key];   // نتيجة سبق حسابها لنفس العرض والحجم
+                while (lo < hi) { const mid = (lo + hi) >> 1; if (attempt(cands[mid][0], cands[mid][1])) hi = mid; else lo = mid + 1; }
+                attempt(cands[lo][0], cands[lo][1]);
+                if (document.fonts && document.fonts.status === 'loaded') window._mwFit[key] = lo;
             });
         }
 
@@ -2706,11 +2716,11 @@
 
             if (isQuatrain) {
                 requestAnimationFrame(() => balanceQuatrainColumnsWithKashida());
-                if (document.fonts && document.fonts.ready) {
+                if (document.fonts && document.fonts.ready && document.fonts.status !== 'loaded') {
                     document.fonts.ready.then(() => balanceQuatrainColumnsWithKashida());
                 }
             }
-            if (isM && document.fonts && document.fonts.ready) {
+            if (isM && document.fonts && document.fonts.ready && document.fonts.status !== 'loaded') {
                 document.fonts.ready.then(() => { if (state.currentPoem && isMawlid(state.currentPoem)) mawlidFitQuatrains(container, effective, shrink || 0); mawlidKashidaCompact(container); });
             }
         }
