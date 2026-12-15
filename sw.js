@@ -1,6 +1,6 @@
 // يجعل الديوان يعمل بدون إنترنت بعد أول فتح.
 // عند تغيير أي ملف مهم غيّر رقم النسخة أدناه ليحدّث الجميع نسخهم.
-const VERSION = 'diwan-v13';
+const VERSION = 'diwan-v14';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/amiri-regular.woff', 'fonts/amiri-bold.woff',
@@ -25,13 +25,15 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // الصفحة نفسها: الأحدث من الإنترنت أولاً، وإن لم يتوفر فالمحفوظة
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(VERSION).then(c => c.put('index.html', copy));
-        return res;
-      }).catch(() => caches.match('index.html'))
-    );
+    // يفتح التطبيق فوراً من النسخة المحفوظة، ويجلب الأحدث في الخلفية للمرة القادمة
+    const update = fetch(req).then(res => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); }
+      return res;
+    });
+    e.respondWith(caches.match('index.html').then(hit => {
+      if (hit) { e.waitUntil(update.catch(() => {})); return hit; }
+      return update.catch(() => caches.match('index.html'));
+    }));
     return;
   }
   // بقية الملفات (خطوط وصور): المحفوظ أولاً

@@ -332,6 +332,22 @@
             .view-enter #poems-list > :nth-child(n+4), .view-enter #poet-poems-list > :nth-child(n+4) { animation-delay: 0.09s; }
         }
 
+
+        /* ===== إحساس التطبيق الحقيقي ===== */
+        html.is-app, html.is-app body { overscroll-behavior-y: none; }
+        .is-app a, .is-app button, .is-app .app-row, .is-app #app-topbar, .is-app header { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        .is-app .poem-card, .is-app .poet-card { transition: transform .12s ease, background-color .12s ease; }
+        .is-app .poem-card:active, .is-app .poet-card:active { transform: scale(.985); }
+        .is-app button:not(#tb-back):not(.dr-opt):active { opacity: .7; }
+        .is-app .view-enter #poets-grid > *, .is-app .view-enter #poems-list > *, .is-app .view-enter #poet-poems-list > *,
+        .is-app #poem-view.view-enter > *, .is-app #poet-view.view-enter > * { animation: none !important; }
+        @keyframes pgFwd { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+        @keyframes pgBack { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: no-preference) {
+            .is-app .pg-fwd { animation: pgFwd .24s cubic-bezier(.2,.7,.3,1) backwards; }
+            .is-app .pg-back { animation: pgBack .24s cubic-bezier(.2,.7,.3,1) backwards; }
+        }
+
         /* انتقال المظهر الليلي/النهاري بنعومة */
         /* الكشف الدائري بحافة ناعمة متدرجة: نوقف التمازج الافتراضي ونكشف المظهر الجديد بقناع شعاعي */
         @property --reveal-r { syntax: '<length>'; inherits: true; initial-value: 0px; }
@@ -660,7 +676,7 @@
             <!-- شريط بحث للجوال -->
             <div id="mobile-search-wrap" class="md:hidden px-4 pb-2.5 relative">
                 <div class="relative w-full">
-                    <input type="text" id="mobile-search-input" 
+                    <input type="text" id="mobile-search-input" enterkeyhint="search" inputmode="search" autocomplete="off" autocorrect="off" spellcheck="false" 
                         oninput="handleSearch(this.value)" 
                         onfocus="handleSearch(this.value)"
                         onkeydown="if(event.key === 'Enter') executeSearchNavigation()"
@@ -1661,6 +1677,9 @@
             const isDark = document.documentElement.classList.contains('dark');
             document.getElementById('sun-icon').classList.toggle('hidden', !isDark);
             document.getElementById('moon-icon').classList.toggle('hidden', isDark);
+            if (document.documentElement.classList.contains('is-app')) {
+                const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', isDark ? '#121613' : '#F3EEE3');
+            }
         }
 
         // إن لم يختر الزائر مظهراً بنفسه، يتبع الموقع تغيّر مظهر جهازه أثناء التصفح
@@ -2126,7 +2145,12 @@
             if (back && scrollMem[key] > 0) { const y = scrollMem[key]; requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }))); }
             // إعادة تشغيل الدخول الناعم على الصفحة الظاهرة
             const shown = ['home-view', 'poet-view', 'poem-view'].map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
-            if (shown) { shown.classList.remove('view-enter'); void shown.offsetWidth; shown.classList.add('view-enter'); }
+            if (shown) {
+                if (document.documentElement.classList.contains('is-app')) {
+                    ['home-view', 'poet-view', 'poem-view'].forEach(id => { const v = document.getElementById(id); if (v) v.classList.remove('pg-fwd', 'pg-back'); });
+                    void shown.offsetWidth; shown.classList.add(back ? 'pg-back' : 'pg-fwd');
+                } else { shown.classList.remove('view-enter'); void shown.offsetWidth; shown.classList.add('view-enter'); }
+            }
         }
 
         window.addEventListener('hashchange', route);
@@ -2164,16 +2188,37 @@
             const on = !ids.includes(poem.id);
             ids = on ? ids.concat(poem.id) : ids.filter(x => x !== poem.id);
             try { localStorage.setItem('favPoems', JSON.stringify(ids)); } catch (e) { showToast('تعذّر الحفظ على هذا المتصفح'); return; }
+            tapHaptic();
             updateFavButton();
             renderAppMenu();
             showToast(on ? 'أُضيفت إلى المفضلة' : 'أُزيلت من المفضلة');
         }
         function favStarHTML(id) { const on = isFav(id); return `<button type="button" class="fav-star${on ? ' on' : ''}" data-fav="${id}" aria-label="${on ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}" onclick="toggleFavCard(event, ${id})">${on ? '★' : '☆'}</button>`; }
+        // اهتزاز خفيف عند الحفظ (أجهزة أندرويد)
+        function tapHaptic() { try { if (document.documentElement.classList.contains('is-app') && navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+
+        // آيفون: السحب من حافة الشاشة اليمنى للرجوع، كما في التطبيقات
+        (function edgeSwipeBack() {
+            if (!/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+            let sx = 0, sy = 0, on = false;
+            document.addEventListener('touchstart', e => {
+                const t = e.touches[0]; on = false;
+                if (e.touches.length !== 1 || !document.documentElement.classList.contains('is-app') || !document.documentElement.classList.contains('inner')) return;
+                if (t.clientX > window.innerWidth - 24) { on = true; sx = t.clientX; sy = t.clientY; }
+            }, { passive: true });
+            document.addEventListener('touchend', e => {
+                if (!on) return; on = false;
+                const t = e.changedTouches[0], dx = sx - t.clientX, dy = Math.abs(t.clientY - sy);
+                if (dx > 70 && dy < 60) goBack();
+            }, { passive: true });
+        })();
+
         function toggleFavCard(ev, id) {
             ev.preventDefault(); ev.stopPropagation();
             let ids = favIds(); const on = !ids.includes(id);
             ids = on ? ids.concat(id) : ids.filter(x => x !== id);
             try { localStorage.setItem('favPoems', JSON.stringify(ids)); } catch (e) { showToast('تعذّر الحفظ على هذا المتصفح'); return; }
+            tapHaptic();
             showToast(on ? 'أُضيفت إلى المفضلة' : 'أُزيلت من المفضلة');
             if (state.favsPage) { renderPoemsList(); return; }
             document.querySelectorAll(`.fav-star[data-fav="${id}"]`).forEach(b => { b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; b.setAttribute('aria-label', on ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'); });
@@ -2251,7 +2296,7 @@
             // الضغط على الزر وهو مفتوح (والحقل فارغ) يغلق الحقل
             if (html.classList.contains('search-open') && !state.searchQuery) { html.classList.remove('search-open'); hideSearchDropdowns(); return; }
             html.classList.add('search-open');
-            setTimeout(() => { const i = document.getElementById('mobile-search-input'); if (i) i.focus(); }, 60);
+            const i = document.getElementById('mobile-search-input'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} }
         }
         function renderAppMenu() {
             const el = document.getElementById('app-menu');
@@ -2406,7 +2451,10 @@
             
             updateNumberingButtonLabel();
             updateFavButton();
-            renderPoemVerses();
+            if (document.documentElement.classList.contains('is-app')) {
+                document.getElementById('verses-container').innerHTML = '';
+                requestAnimationFrame(() => { if (state.currentPoem === poem) renderPoemVerses(); });
+            } else renderPoemVerses();
             if (document.fonts && document.fonts.ready && document.fonts.status !== 'loaded') {
                 document.fonts.ready.then(() => { if (state.currentPoem === poem) renderPoemVerses(); });
             }
