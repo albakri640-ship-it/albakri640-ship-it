@@ -1,9 +1,8 @@
 // يجعل الديوان يعمل بدون إنترنت بعد أول فتح.
 // عند تغيير أي ملف مهم غيّر رقم النسخة أدناه ليحدّث الجميع نسخهم.
-const VERSION = 'diwan-v12';
+const VERSION = 'diwan-v13';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'vendor/tailwind-3.4.17.js',
   'fonts/amiri-regular.woff', 'fonts/amiri-bold.woff',
   'fonts/aref-ruqaa-regular.woff', 'fonts/aref-ruqaa-bold.woff',
   'fonts/tajawal-regular.woff', 'fonts/tajawal-medium.woff', 'fonts/tajawal-bold.woff',
