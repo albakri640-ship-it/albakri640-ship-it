@@ -452,6 +452,12 @@
         .is-app, .is-app body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
         .is-app { --app-paper: #F3EEE3; }
         .is-app #reader-settings-grp { display: none; }
+        .is-app #copy-link-btn { display: none; }
+        .is-app #fav-btn, .is-app #pdf-btn, .is-app #copy-full-btn { white-space: nowrap; padding-inline: 12px; min-height: 40px; }
+        .is-app #fav-btn, .is-app #pdf-btn, .is-app #copy-full-btn { flex: 1 1 auto; justify-content: center; }
+        .is-app #reader-actions-grp { flex-wrap: wrap; width: 100%; }
+        .is-app #fav-btn, .is-app #pdf-btn { flex-basis: calc(50% - 4px); }
+        .is-app #copy-full-btn { flex-basis: 100%; }
         .is-app.dark { --app-paper: #121613; }
         .is-app body { background: var(--app-paper); }
         .is-app #main-app > header { background: var(--app-paper) !important; border-bottom: 0 !important; box-shadow: none; }
@@ -879,9 +885,9 @@
                             </button>
                         </div>
 
-                        <div class="flex items-center gap-2">
+                        <div id="reader-actions-grp" class="flex items-center gap-2">
                             <button id="fav-btn" onclick="toggleFav()" aria-pressed="false" class="px-4 py-1.5 rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"><span id="fav-ic" class="text-sm leading-none">☆</span><span id="fav-lbl">أضف للمفضلة</span></button>
-                            <button onclick="copyPoemLink()" title="نسخ رابط هذه القصيدة" class="px-4 py-1.5 rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                            <button id="copy-link-btn" onclick="copyPoemLink()" title="نسخ رابط هذه القصيدة" class="px-4 py-1.5 rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                                 <span>نسخ الرابط</span>
                             </button>
@@ -889,7 +895,7 @@
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4"/></svg>
                                 <span>تحميل PDF</span>
                             </button>
-                            <button onclick="copyFullPoem()" class="px-4 py-1.5 rounded-full bg-olive hover:bg-olive-light text-sand-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                            <button id="copy-full-btn" onclick="copyFullPoem()" class="px-4 py-1.5 rounded-full bg-olive hover:bg-olive-light text-sand-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
                             <svg class="w-3.5 h-3.5 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
                             <span>نسخ القصيدة كاملة</span>
                         </button>
