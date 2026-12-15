@@ -270,6 +270,7 @@
 .only-poems-page { display: none; }
         #home-view.poems-mode .only-poems-page { display: inline-flex; }
         #home-view.poems-mode .hero-b, #home-view.poems-mode #poets-section, #home-view.poems-mode #mawlid-section, #home-view.poems-mode #poems-more { display: none; }
+        #home-view.favs-mode #type-filters, #home-view.favs-mode #genre-filters, #home-view.favs-mode #all-pdf-btn { display: none; }
         #home-view:not(.poems-mode) #type-filters, #home-view:not(.poems-mode) #genre-filters, #home-view:not(.poems-mode) #all-pdf-btn { display: none; }
         #home-view.poems-mode #poems-archive-section { border-top: 0; padding-top: 0; margin-top: 0 !important; }
         #home-view.poems-mode > div { padding-top: 1.25rem; }
@@ -444,6 +445,129 @@
             margin-left: -11px; border-radius: 2px; background: #CFAF7E;
         }
 
+
+        /* ===== تصميم التطبيق المثبّت: واجهة قراءة (الهوية نفسها، التخطيط مختلف) ===== */
+        .is-app { --app-paper: #F3EEE3; }
+        .is-app.dark { --app-paper: #121613; }
+        .is-app body { background: var(--app-paper); }
+        .is-app #main-app > header { background: var(--app-paper) !important; border-bottom: 0 !important; box-shadow: none; }
+        .is-app #main-app > header::after { content:''; display:block; height:1px; margin:0 16px; background: linear-gradient(90deg, transparent, rgba(181,142,88,.7), transparent); }
+        .dark.is-app #main-app > header, .is-app.dark #main-app > header { background: var(--app-paper) !important; }
+        .is-app #main-app > header h1 { color: #2B3D2C !important; }
+        .is-app.dark #main-app > header h1 { color: #E6D3A8 !important; }
+        .is-app #main-app > header span.block { color: #8E6B3B !important; }
+        .is-app #main-app > header > div:first-child button { background: #2B3D2C !important; border-color: transparent !important; color: #E6D3A8 !important; }
+        /* الافتتاحية: بطاقة زيتونية مدمجة بدل الواجهة الكبيرة */
+        .is-app .hero-b { margin: 12px 14px 0; border-radius: 28px; overflow: hidden; border: 1px solid rgba(181,142,88,.55); }
+        .is-app .hero-b > .h-px { display: none; }
+        .is-app .hero-b .arch-line { display: none; }
+        .is-app .hero-b { padding: 0 !important; }
+        .is-app .hero-b .arch-in { padding: 1rem 1rem 1.1rem; }
+        .is-app .hero-b h2 { font-size: 40px !important; }
+        .is-app .hero-b .hero-verse { font-size: 15px !important; line-height: 1.7; gap: 0; }
+        .is-app .hero-b .arch-in > div { margin: .35rem 0 !important; }
+        .is-app #home-view > div.max-w-6xl { padding-top: 1.1rem; }
+        .is-app #home-view > div.max-w-6xl > * + * { margin-top: 1.6rem !important; }
+        /* الشعراء: شريط أفقي يُسحب */
+        .is-app #poets-grid { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+        .is-app #poets-grid::-webkit-scrollbar { display: none; }
+        .is-app .poet-card { flex: 0 0 148px; scroll-snap-align: start; flex-direction: column; text-align: center; padding: 16px 10px; gap: 8px; border-radius: 22px; }
+        .is-app .poet-card > div:first-child { margin: 0 auto; }
+        .is-app .poet-card > div:last-child span.inline-flex { display: none; }
+        .is-app .poet-card h4 { font-size: 1.05rem; }
+        /* القصائد: قائمة صفوف مدمجة */
+        .is-app #poems-list { gap: 10px; }
+        .is-app .poem-card { padding: 14px 16px; border-radius: 20px; box-shadow: none; position: relative; }
+        .is-app .poem-card h4 { font-size: 1.35rem; margin-bottom: 0; }
+        .is-app .poem-card .poem-snippet { display: none; }
+        .is-app .poem-card .poem-foot { margin-top: 8px; padding-top: 8px; }
+        .is-app .poem-card .poem-foot span:last-child { display: none; }
+        /* شريط التنقل: كبسولة عائمة */
+        .is-app .app-nav { inset-inline: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); border: 1px solid rgba(181,142,88,.55); border-radius: 26px; padding: 5px 6px; box-shadow: 0 10px 28px -10px rgba(20,26,21,.55); }
+        .is-app .app-nav button { min-height: 50px; border-radius: 20px; }
+        .is-app .app-nav button.active { background: rgba(207,175,126,.18); }
+        .is-app .app-nav button.active::before { display: none; }
+        .is-app #main-app { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+        .is-app #toast { bottom: calc(104px + env(safe-area-inset-bottom)); }
+
+
+        /* ===== القائمة الرئيسية للتطبيق: ثلاثة شعراء، المولد، جميع القصائد ===== */
+        #app-menu { display: none; }
+        .is-app #home-view:not(.poems-mode) #app-menu { display: block; padding: 14px 14px 0; }
+        .is-app #home-view:not(.poems-mode) #poets-section,
+        .is-app #home-view:not(.poems-mode) #mawlid-section,
+        .is-app #home-view:not(.poems-mode) #poems-archive-section { display: none; }
+        .is-app #home-view:not(.poems-mode) > div.max-w-6xl { display: none; }
+        .app-menu-list { display: flex; flex-direction: column; gap: 8px; }
+        .app-row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-radius: 20px; background: #FAF7F2; border: 1px solid #DFD5C5; color: #23201C; -webkit-tap-highlight-color: transparent; transition: transform .15s ease, border-color .2s; }
+        .app-row:active { transform: scale(.985); border-color: #B58E58; }
+        .dark .app-row { background: #1B1F1C; border-color: #2D332E; color: #E9E4D8; }
+        .app-badge { width: 40px; height: 48px; border-radius: 24px 24px 10px 10px; flex: none; display: flex; align-items: center; justify-content: center; font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 22px; color: #2B3D2C; background: linear-gradient(#EADFC8, #F7F1E4); border: 1px solid rgba(181,142,88,.55); }
+        .dark .app-badge { color: #E6D3A8; background: linear-gradient(#2B3D2C, #1B1F1C); }
+        .app-row-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .app-row-t small { font-size: 12px; color: #8E6B3B; }
+        .dark .app-row-t small { color: #CFAF7E; }
+        .app-row-t b { font-family: 'Aref Ruqaa', serif; font-size: 19px; line-height: 1.4; font-weight: 700; }
+        .app-row-c { font-size: 12px; color: #8a8378; white-space: nowrap; }
+        .app-row-a { font-size: 26px; line-height: 1; color: #B58E58; }
+        .app-row-mw { background: #2B3D2C; border-color: rgba(181,142,88,.6); color: #E6D3A8; }
+        .dark .app-row-mw { background: #1F2D20; }
+        .app-row-mw .app-badge { background: rgba(207,175,126,.14); color: #E6D3A8; border-color: rgba(207,175,126,.5); }
+        .app-row-mw .app-row-t small { color: #CFAF7E; }
+        .nav-letter { font-family: 'Aref Ruqaa', serif; font-size: 20px; line-height: 1; font-weight: 700; width: 30px; height: 34px; display: flex; align-items: center; justify-content: center; border: 1px solid currentColor; border-radius: 15px 15px 6px 6px; opacity: .95; }
+
+
+        /* ===== القائمة الجانبية (التطبيق المثبّت) ===== */
+        .app-only-btn { display: none; }
+        .is-app .app-only-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; flex: none; color: #2B3D2C; background: transparent; border: 1px solid rgba(181,142,88,.55); margin-inline-end: -2px; }
+        .is-app.dark .app-only-btn { color: #E6D3A8; }
+        .app-only-btn svg { width: 22px; height: 22px; }
+        #app-drawer-bg, #app-drawer { display: none; }
+        .is-app #app-drawer-bg { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(15,20,16,.55); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+        .is-app #app-drawer { display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; right: 0; z-index: 61; width: min(82vw, 330px); background: #F3EEE3; border-left: 1px solid rgba(181,142,88,.6); transform: translateX(105%); transition: transform .28s cubic-bezier(.3,.8,.3,1); padding: calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)); overflow-y: auto; box-shadow: -14px 0 40px -16px rgba(0,0,0,.5); visibility: hidden; }
+        .is-app.dark #app-drawer { background: #161B17; }
+        .is-app.drawer-open #app-drawer-bg { opacity: 1; pointer-events: auto; }
+        .is-app.drawer-open #app-drawer { transform: none; visibility: visible; }
+        @media (prefers-reduced-motion: reduce) { .is-app #app-drawer, .is-app #app-drawer-bg { transition: none; } }
+        .dr-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 14px; }
+        .dr-head b { font-family: 'Aref Ruqaa', serif; font-size: 28px; color: #2B3D2C; line-height: 1.2; }
+        .dark .dr-head b { color: #E6D3A8; }
+        .dr-head small { display: block; font-size: 12px; color: #8E6B3B; }
+        .dr-x { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(181,142,88,.55); font-size: 22px; color: #2B3D2C; display: flex; align-items: center; justify-content: center; }
+        .dark .dr-x { color: #E6D3A8; }
+        .is-app #theme-btn-wrap { display: none; }
+        .is-app #main-app > header > div:first-child { justify-content: flex-start; }
+        .dr-title { margin: 0 8px 8px; font-size: 14px; font-weight: 700; color: #8E6B3B; }
+        .dark .dr-title { color: #CFAF7E; }
+        .dr-opt-s { padding: 12px 4px; font-size: 13px; }
+        .dr-font { display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 20px; background: rgba(181,142,88,.14); border: 1px solid rgba(181,142,88,.45); }
+        .dr-font button { width: 52px; height: 48px; border-radius: 16px; font-weight: 700; font-size: 16px; color: #2B3D2C; background: #FAF7F2; border: 1px solid rgba(181,142,88,.45); }
+        .dark .dr-font button { background: #1B1F1C; color: #E6D3A8; }
+        .dr-font button:disabled { opacity: .35; }
+        .dr-dots { flex: 1; display: flex; justify-content: center; gap: 8px; }
+        .dr-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(181,142,88,.3); }
+        .dr-dots i.on { background: #B58E58; }
+        .dr-sample { margin: 12px 4px 0; padding: 12px 14px; border-radius: 16px; background: rgba(181,142,88,.1); font-family: 'Amiri', serif; line-height: 1.9; text-align: center; color: #23201C; }
+        .dark .dr-sample { color: #E9E4D8; }
+        .dr-switch { display: flex; gap: 4px; padding: 4px; border-radius: 20px; background: rgba(181,142,88,.14); border: 1px solid rgba(181,142,88,.45); }
+        .dr-opt { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; border-radius: 16px; color: #5b564c; font-size: 14px; -webkit-tap-highlight-color: transparent; transition: background-color .2s, color .2s; }
+        .dr-opt span { font-size: 22px; line-height: 1; }
+        .dr-opt b { font-weight: 500; }
+        .dark .dr-opt { color: #BDB197; }
+        .dr-opt.on { background: #2B3D2C; color: #E6D3A8; }
+        .dark .dr-opt.on { background: #CFAF7E; color: #1F2D20; }
+        .dr-hint { margin: 14px 8px 0; font-size: 13px; line-height: 1.8; color: #8a8378; }
+        .dr-sep { height: 1px; margin: 10px 6px; background: linear-gradient(90deg, transparent, rgba(181,142,88,.7), transparent); }
+        .dr-item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border-radius: 16px; color: #23201C; font-size: 16px; font-weight: 500; width: 100%; text-align: right; -webkit-tap-highlight-color: transparent; }
+        .dark .dr-item { color: #E9E4D8; }
+        .dr-item .dr-ic { width: 32px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(181,142,88,.6); border-radius: 16px 16px 7px 7px; font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 18px; color: #8E6B3B; }
+        .dark .dr-item .dr-ic { color: #CFAF7E; }
+        .dr-item .dr-sub { margin-inline-start: auto; font-size: 12px; color: #8a8378; }
+        .dr-item.active { background: #2B3D2C; color: #E6D3A8; }
+        .dr-item.active .dr-ic { color: #E6D3A8; border-color: rgba(207,175,126,.6); }
+        .dr-item.active .dr-sub { color: #CFAF7E; }
+        .dark .dr-item.active { background: #1F2D20; }
+
         /* إخفاء شريط التمرير مع إبقاء التمرير فعالاً */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -465,6 +589,10 @@
         <header class="sticky top-0 z-30 bg-sand-card/95 dark:bg-night-card/95 backdrop-blur-md border-b border-sand-border dark:border-night-border shadow-2xs">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
                 
+                <button type="button" id="drawer-btn" onclick="openDrawer()" aria-label="القائمة" aria-expanded="false" class="app-only-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                </button>
+
                 <!-- الشعار والريشة الذهبية -->
                 <div onclick="showHomeView()" class="flex items-center gap-2.5 cursor-pointer group shrink-0">
                     <div class="w-10 h-10 rounded-xl bg-olive text-gold border border-gold/40 flex items-center justify-center group-hover:scale-105 transition shadow-xs">
@@ -503,7 +631,7 @@
                 </div>
 
                 <!-- زر الوضع الليلي -->
-                <div class="flex items-center gap-2">
+                <div id="theme-btn-wrap" class="flex items-center gap-2">
                     <button onclick="toggleDarkMode(event)" title="تبديل المظهر الليلي والنهاري" aria-label="تبديل المظهر الليلي والنهاري" class="hit-44 p-2 rounded-full border border-sand-border dark:border-night-border hover:bg-gold/10 text-ink-muted dark:text-night-muted transition cursor-pointer">
                         <svg id="sun-icon" class="hidden w-4 h-4 text-gold-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                         <svg id="moon-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
@@ -596,6 +724,8 @@
   <div class="h-px bg-gold/60 max-w-6xl mx-auto"></div>
 </section>
 
+                <section id="app-menu" aria-label="القائمة الرئيسية"></section>
+
                 <!-- حاوية أقسام الصفحة الرئيسية -->
                 <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
 
@@ -624,7 +754,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <h3 class="text-2xl font-bold font-ruqaa text-olive dark:text-gold-light flex items-center gap-2">
                                 <span class="w-1.5 h-6 rounded-full bg-gold"></span>
-                                <span>القصائد</span>
+                                <span id="poems-heading">القصائد</span>
                                 <span id="total-poems-badge" class="px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-dark dark:text-gold-light text-xs font-bold font-sans">3 قصائد</span>
                             </h3>
                             <button id="all-pdf-btn" onclick="downloadPoetPdf(true)" title="تحميل قصائد كل الشعراء في ملف PDF واحد" class="px-4 py-2 min-h-[40px] rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait">
@@ -657,6 +787,7 @@
                         </div>
                         <div id="poems-more" class="text-center pt-2">
                             <a href="#/poems" class="inline-flex items-center gap-2 px-6 py-2.5 min-h-[44px] rounded-full bg-olive text-sand-light text-sm font-bold hover:opacity-90 transition cursor-pointer">عرض كل القصائد ←</a>
+                            <a href="#/favs" class="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full border border-gold/50 text-olive dark:text-gold-light text-sm font-bold hover:bg-gold/10 transition cursor-pointer mr-2">★ المفضلة</a>
                         </div>
                     </section>
                 </div>
@@ -745,6 +876,7 @@
                         </div>
 
                         <div class="flex items-center gap-2">
+                            <button id="fav-btn" onclick="toggleFav()" aria-pressed="false" class="px-4 py-1.5 rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"><span id="fav-ic" class="text-sm leading-none">☆</span><span id="fav-lbl">أضف للمفضلة</span></button>
                             <button onclick="copyPoemLink()" title="نسخ رابط هذه القصيدة" class="px-4 py-1.5 rounded-full border border-gold/40 bg-sand-card dark:bg-night-card hover:bg-gold/10 text-olive dark:text-gold-light text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                                 <span>نسخ الرابط</span>
@@ -796,23 +928,15 @@
     <!-- 3. نافذة بطاقة البيت / الرباعية ومعاني الكلمات (Verse Modal)          -->
     <!-- ===================================================================== -->
     <!-- شريط التنقل السفلي: يظهر في التطبيق المثبّت فقط -->
+    <div id="app-drawer-bg" onclick="closeDrawer()"></div>
+    <aside id="app-drawer" aria-label="القائمة الجانبية" aria-hidden="true"></aside>
+
     <nav id="app-nav" class="app-nav" aria-label="التنقل الرئيسي">
-        <button type="button" data-nav="home" onclick="appNav('home')" aria-label="الرئيسية">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>
-            <span>الرئيسية</span>
-        </button>
-        <button type="button" data-nav="poets" onclick="appNav('poets')" aria-label="الشعراء">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
-            <span>الشعراء</span>
-        </button>
-        <button type="button" data-nav="poems" onclick="appNav('poems')" aria-label="القصائد">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.5C10.5 5.3 8.3 4.7 5 4.7v13c3.3 0 5.5.6 7 1.8 1.5-1.2 3.7-1.8 7-1.8v-13c-3.3 0-5.5.6-7 1.8zM12 6.5v13"/></svg>
-            <span>القصائد</span>
-        </button>
-        <button type="button" data-nav="search" onclick="appNav('search')" aria-label="البحث">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-5.2-5.2M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
-            <span>البحث</span>
-        </button>
+        <button type="button" data-nav="ahmed" onclick="appNav('ahmed')" aria-label="أحمد"><b class="nav-letter">أ</b><span>أحمد</span></button>
+        <button type="button" data-nav="atiq" onclick="appNav('atiq')" aria-label="عاتق"><b class="nav-letter">ع</b><span>عاتق</span></button>
+        <button type="button" data-nav="saleh" onclick="appNav('saleh')" aria-label="صالح"><b class="nav-letter">ص</b><span>صالح</span></button>
+        <button type="button" data-nav="mawlid" onclick="appNav('mawlid')" aria-label="المولد"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5zM17 4.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg><span>المولد</span></button>
+        <button type="button" data-nav="poems" onclick="appNav('poems')" aria-label="القصائد"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.5C10.5 5.3 8.3 4.7 5 4.7v13c3.3 0 5.5.6 7 1.8 1.5-1.2 3.7-1.8 7-1.8v-13c-3.3 0-5.5.6-7 1.8zM12 6.5v13"/></svg><span>القصائد</span></button>
     </nav>
 
     <div id="verse-card-modal" role="dialog" aria-modal="true" onclick="if (event.target === this) closeVerseModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
@@ -1552,6 +1676,7 @@
 
         function initApp() {
             state.fontScaleOffset = loadFontLevel();
+            try { const nm = localStorage.getItem('poemNumbering'); if (['every5','all','none'].includes(nm)) state.numberingMode = nm; } catch (e) {}
             syncThemeIcons();
             renderPoetsGrid();
             renderGenreFilters();
@@ -1566,7 +1691,7 @@
                 const countText = count > 0 ? poemsCountLabel(count) : 'قريباً';
                 return `
                     <a href="#/poet/${encodeURIComponent(poet.id)}" 
-                        class="group p-5 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex items-center gap-4 shadow-2xs">
+                        class="poet-card group p-5 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex items-center gap-4 shadow-2xs">
                         <!-- إطار قوسي أنيق بحرف الشاعر -->
                         <div class="w-16 h-20 rounded-t-full rounded-b-xl bg-gradient-to-b from-sand-deep to-sand-light dark:from-olive-dark dark:to-night-bg border border-gold/40 flex flex-col items-center justify-center shrink-0 text-olive dark:text-gold-light">
                             <span class="font-ruqaa text-2xl font-bold">${poet.shortName.charAt(0)}</span>
@@ -1666,9 +1791,10 @@
                 activeBanner.classList.remove('flex');
             }
 
-            const filtered = poemsOnly().filter(poem => {
-                const matchType = state.selectedType === 'all' || poem.type === state.selectedType;
-                const matchGenre = state.selectedGenres.length === 0 || state.selectedGenres.includes(poem.genre);
+            const favSet = state.favsPage ? favIds() : null;
+            const filtered = (state.favsPage ? poemsData.filter(p => favSet.includes(p.id)) : poemsOnly()).filter(poem => {
+                const matchType = state.favsPage || state.selectedType === 'all' || poem.type === state.selectedType;
+                const matchGenre = state.favsPage || state.selectedGenres.length === 0 || state.selectedGenres.includes(poem.genre);
                 
                 const poetObj = poetsData.find(p => p.id === poem.poetId);
                 const normTitle = normalizeArabic(poem.title);
@@ -1688,6 +1814,10 @@
             document.getElementById('total-poems-badge').textContent = poemsCountLabel(filtered.length);
 
             if (filtered.length === 0) {
+                if (state.favsPage) {
+                    container.innerHTML = `<div class="col-span-full py-12 px-6 text-center bg-sand-card dark:bg-night-card rounded-3xl border border-sand-border dark:border-night-border space-y-3"><p class="text-ink-muted dark:text-night-muted text-sm leading-relaxed">لم تضف أي قصيدة إلى المفضلة بعد.<br>افتح قصيدة واضغط «☆ أضف للمفضلة».</p><a href="#/poems" class="inline-block px-4 py-1.5 rounded-full bg-olive text-sand-light text-xs font-medium">تصفّح القصائد</a></div>`;
+                    return;
+                }
                 const why = state.searchQuery
                     ? `لا توجد نتائج مطابقة لعبارة البحث «${state.searchQuery}».`
                     : 'لا توجد قصائد في هذا التصنيف بعد.';
@@ -1707,6 +1837,7 @@
             if (more) more.style.display = (preview && filtered.length > HOME_LIMIT) ? '' : 'none';
 
             container.innerHTML = shown.map(poem => {
+                if (isMawlid(poem)) return mawlidCardHTML(poem);
                 const poet = poetsData.find(p => p.id === poem.poetId);
                 const isQuatrain = poem.layout === 'quatrain';
                 
@@ -1725,7 +1856,7 @@
 
                 return `
                     <a href="#/poem/${poem.id}" 
-                        class="group p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex flex-col justify-between shadow-2xs">
+                        class="poem-card group p-6 rounded-3xl bg-sand-card dark:bg-night-card border border-sand-border dark:border-night-border hover:border-gold transition cursor-pointer flex flex-col justify-between shadow-2xs">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
                                 <span class="text-xs font-bold text-olive dark:text-gold-light">${poet ? poet.fullName : ''}</span>
@@ -1740,13 +1871,13 @@
                             </h4>
 
                             <!-- مطلع القصيدة أو البيت/الرباعية المطابقة للبحث -->
-                            <div class="p-3.5 rounded-2xl bg-sand-light/80 dark:bg-night-bg/80 border border-sand-border/70 dark:border-night-border poetry-font text-base text-ink-muted dark:text-night-muted">
+                            <div class="poem-snippet p-3.5 rounded-2xl bg-sand-light/80 dark:bg-night-bg/80 border border-sand-border/70 dark:border-night-border poetry-font text-base text-ink-muted dark:text-night-muted">
                                 ${isMatchedSnippet ? `<span class="block font-sans text-[11px] text-gold-dark dark:text-gold mb-1">${snippetHint}</span>` : ''}
                                 ${formatVersePreviewHTML(matchedVerse, isQuatrain)}
                             </div>
                         </div>
 
-                        <div class="mt-4 pt-3 border-t border-sand-border/60 dark:border-night-border flex items-center justify-between text-xs text-ink-muted dark:text-night-muted">
+                        <div class="poem-foot mt-4 pt-3 border-t border-sand-border/60 dark:border-night-border flex items-center justify-between text-xs text-ink-muted dark:text-night-muted">
                             <span>${countLabel}</span>
                             <span class="font-bold text-olive dark:text-gold-light group-hover:translate-x-[-3px] transition">قراءة القصيدة الكاملة ←</span>
                         </div>
@@ -1935,6 +2066,7 @@
 
         function route() {
             closeVerseModal();
+            if (typeof closeDrawer === 'function') closeDrawer();
             const parts = location.hash.replace(/^#\/?/, '').split('/');
             const page = parts[0];
             const arg = parts[1] ? decodeURIComponent(parts[1]) : '';
@@ -1947,6 +2079,9 @@
                 renderPoemReader(Number(arg));
                 const poem = poemsData.find(p => p.id === Number(arg));
                 document.title = poem ? poem.title + ' | ديوان الباكري' : BASE_TITLE;
+            } else if (page === 'favs') {
+                renderHomeView(false, true);
+                document.title = 'المفضلة | ديوان الباكري';
             } else if (page === 'poems') {
                 renderHomeView(true);
                 document.title = 'القصائد | ديوان الباكري';
@@ -1963,40 +2098,143 @@
 
         // ===== شريط التنقل السفلي (التطبيق المثبّت) =====
         function appNavSet(key) {
+            document.querySelectorAll('#app-drawer [data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === key));
             document.querySelectorAll('#app-nav button').forEach(b => b.classList.toggle('active', b.dataset.nav === key));
         }
+        function mawlidId() { const m = poemsData.find(isMawlid); return m ? m.id : null; }
         function appNav(key) {
-            const onHome = !document.getElementById('home-view').classList.contains('hidden');
-            const scrollToSection = (id) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                const headerH = document.querySelector('#main-app > header').offsetHeight;
-                window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - headerH - 8, behavior: 'smooth' });
-            };
-            if (key === 'search') {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                const inp = document.getElementById('mobile-search-input');
-                if (inp && inp.offsetParent !== null) inp.focus(); else document.getElementById('search-input').focus();
-                appNavSet('search');
-                return;
-            }
-            if (key === 'poems') { if (!state.poemsPage || !onHome) goTo('#/poems'); else window.scrollTo({ top: 0, behavior: 'smooth' }); appNavSet('poems'); return; }
-            const go = () => {
-                if (key === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
-                else scrollToSection('poets-section');
-                appNavSet(key);
-            };
-            if (onHome && !state.poemsPage) go();
-            else { goTo('#/'); setTimeout(go, 120); }
+            if (key === 'home') goTo('#/');
+            else if (key === 'poems') goTo('#/poems');
+            else if (key === 'mawlid') { const id = mawlidId(); if (id) goTo('#/poem/' + id); }
+            else goTo('#/poet/' + encodeURIComponent(key));
+            appNavSet(key);
         }
         function appNavSync() {
             if (!document.documentElement.classList.contains('is-app')) return;
-            if (document.getElementById('home-view').classList.contains('hidden')) { appNavSet(''); return; }
-            if (state.poemsPage) { appNavSet('poems'); return; }
-            const headerH = document.querySelector('#main-app > header').offsetHeight;
-            const line = headerH + window.innerHeight * 0.35;
-            const top = id => { const el = document.getElementById(id); return el ? el.getBoundingClientRect().top : Infinity; };
-            appNavSet(top('poets-section') <= line ? 'poets' : 'home');
+            const parts = location.hash.replace(/^#\/?/, '').split('/');
+            const page = parts[0], arg = parts[1] ? decodeURIComponent(parts[1]) : '';
+            let key = '';
+            if (page === 'poet') key = arg;
+            else if (page === 'poems') key = 'poems';
+            else if (page === 'poem') { const p = poemsData.find(x => x.id === Number(arg)); key = p && isMawlid(p) ? 'mawlid' : (p ? p.poetId : ''); }
+            appNavSet(key);
+        }
+        // ===== المفضلة (تُحفظ على جهاز القارئ) =====
+        function favIds() { try { const a = JSON.parse(localStorage.getItem('favPoems') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+        function isFav(id) { return favIds().includes(id); }
+        function favCount() { const ids = favIds(); return poemsData.filter(p => ids.includes(p.id)).length; }
+        function toggleFav() {
+            const poem = state.currentPoem; if (!poem) return;
+            let ids = favIds();
+            const on = !ids.includes(poem.id);
+            ids = on ? ids.concat(poem.id) : ids.filter(x => x !== poem.id);
+            try { localStorage.setItem('favPoems', JSON.stringify(ids)); } catch (e) { showToast('تعذّر الحفظ على هذا المتصفح'); return; }
+            updateFavButton();
+            renderAppMenu();
+            showToast(on ? 'أُضيفت إلى المفضلة' : 'أُزيلت من المفضلة');
+        }
+        function updateFavButton() {
+            const poem = state.currentPoem, b = document.getElementById('fav-btn'); if (!b || !poem) return;
+            const on = isFav(poem.id);
+            b.setAttribute('aria-pressed', on);
+            document.getElementById('fav-ic').textContent = on ? '★' : '☆';
+            document.getElementById('fav-lbl').textContent = on ? 'في المفضلة' : 'أضف للمفضلة';
+            b.classList.toggle('bg-gold/20', on);
+        }
+
+        function themeMode() { let t = null; try { t = localStorage.getItem('themeChoice'); } catch (e) {} return t === 'dark' || t === 'light' ? t : 'auto'; }
+        function setThemeMode(mode) {
+            const html = document.documentElement;
+            try { if (mode === 'auto') localStorage.removeItem('themeChoice'); else localStorage.setItem('themeChoice', mode); } catch (e) {}
+            const dark = mode === 'auto' ? !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) : mode === 'dark';
+            html.classList.add('theme-fade');
+            html.classList.toggle('dark', dark);
+            syncThemeIcons();
+            clearTimeout(window._themeFadeTimer);
+            window._themeFadeTimer = setTimeout(() => html.classList.remove('theme-fade'), 800);
+            renderDrawer();
+        }
+        function renderDrawer() {
+            const d = document.getElementById('app-drawer');
+            if (!d) return;
+            const m = themeMode();
+            const opt = (k, ic, t) => `<button type="button" role="radio" aria-checked="${m === k}" class="dr-opt${m === k ? ' on' : ''}" onclick="setThemeMode('${k}')"><span>${ic}</span><b>${t}</b></button>`;
+            const lvl = Math.min(FONT_MAX, Math.max(FONT_MIN, state.fontScaleOffset));
+            const steps = [-2, 0, 2, 4, 6];
+            const dots = steps.map(v => `<i class="${v <= lvl ? 'on' : ''}"></i>`).join('');
+            const nm = state.numberingMode;
+            const nopt = (k, t) => `<button type="button" role="radio" aria-checked="${nm === k}" class="dr-opt dr-opt-s${nm === k ? ' on' : ''}" onclick="setNumbering('${k}')"><b>${t}</b></button>`;
+            const sample = poemsData[0] && poemsData[0].verses[0] ? poemsData[0].verses[0] : ['الباكري مثل له', 'أبيات زينه سهله'];
+            d.innerHTML = `
+                <div class="dr-head"><div><b>الإعدادات</b></div><button type="button" class="dr-x" onclick="closeDrawer()" aria-label="إغلاق">×</button></div>
+
+                <h4 class="dr-title">المظهر</h4>
+                <div class="dr-switch" role="radiogroup" aria-label="المظهر">
+                    ${opt('light', '☀', 'فاتح')}${opt('auto', '◐', 'تلقائي')}${opt('dark', '☾', 'داكن')}
+                </div>
+                <p class="dr-hint">${m === 'auto' ? 'يتبع مظهر جهازك، فيتحول بين الفاتح والداكن معه.' : m === 'dark' ? 'المظهر الداكن ثابت حتى تغيّره.' : 'المظهر الفاتح ثابت حتى تغيّره.'}</p>
+
+                <div class="dr-sep"></div>
+                <h4 class="dr-title">حجم خط القصائد</h4>
+                <div class="dr-font">
+                    <button type="button" onclick="setFontLevelDelta(-2)" ${lvl <= FONT_MIN ? 'disabled' : ''} aria-label="تصغير">A-</button>
+                    <div class="dr-dots">${dots}</div>
+                    <button type="button" onclick="setFontLevelDelta(2)" ${lvl >= FONT_MAX ? 'disabled' : ''} aria-label="تكبير">A+</button>
+                </div>
+                <div class="dr-sample" style="font-size:${(17 + lvl * 1.6).toFixed(1)}px">${sample[0]}<br>${sample[1] || ''}</div>
+
+                <div class="dr-sep"></div>
+                <h4 class="dr-title">ترقيم الأبيات</h4>
+                <div class="dr-switch" role="radiogroup" aria-label="ترقيم الأبيات">
+                    ${nopt('every5', 'كل 5 أبيات')}${nopt('all', 'كل بيت')}${nopt('none', 'بدون')}
+                </div>`;
+        }
+        function setFontLevelDelta(delta) {
+            state.fontScaleOffset = Math.min(FONT_MAX, Math.max(FONT_MIN, state.fontScaleOffset + delta));
+            try { localStorage.setItem('poemFontLevel', String(state.fontScaleOffset)); } catch (e) {}
+            state.fontEffective = undefined;
+            renderDrawer();
+            if (!document.getElementById('poem-view').classList.contains('hidden')) renderPoemVerses();
+        }
+        function setNumbering(mode) {
+            state.numberingMode = mode;
+            try { localStorage.setItem('poemNumbering', mode); } catch (e) {}
+            renderDrawer();
+            if (!document.getElementById('poem-view').classList.contains('hidden')) { updateNumberingButtonLabel(); renderPoemVerses(); }
+        }
+        function openDrawer() {
+            renderDrawer();
+            document.documentElement.classList.add('drawer-open');
+            document.getElementById('app-drawer').setAttribute('aria-hidden', 'false');
+            document.getElementById('drawer-btn').setAttribute('aria-expanded', 'true');
+        }
+        function closeDrawer() {
+            document.documentElement.classList.remove('drawer-open');
+            const d = document.getElementById('app-drawer'); if (d) d.setAttribute('aria-hidden', 'true');
+            const b = document.getElementById('drawer-btn'); if (b) b.setAttribute('aria-expanded', 'false');
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+        function renderAppMenu() {
+            const el = document.getElementById('app-menu');
+            if (!el) return;
+            const rows = poetsData.map(poet => {
+                const n = poemsOnly().filter(p => p.poetId === poet.id).length;
+                return `<a href="#/poet/${encodeURIComponent(poet.id)}" class="app-row">
+                    <span class="app-badge">${poet.shortName.charAt(0)}</span>
+                    <span class="app-row-t"><small>${poet.honorific}</small><b>${poet.shortName}</b></span>
+                    <span class="app-row-c">${n > 0 ? poemsCountLabel(n) : 'قريباً'}</span><span class="app-row-a">‹</span></a>`;
+            });
+            const mid = mawlidId();
+            rows.push(`<a href="#/poem/${mid}" class="app-row app-row-mw"><span class="app-badge">☾</span>
+                <span class="app-row-t"><small>مولد نبوي</small><b>المولد النبوي الشريف</b></span><span class="app-row-a">‹</span></a>`);
+            const fc = favCount();
+            rows.push(`<a href="#/favs" class="app-row"><span class="app-badge">★</span>
+                <span class="app-row-t"><small>قصائدك المحفوظة</small><b>المفضلة</b></span>
+                <span class="app-row-c">${fc > 0 ? poemsCountLabel(fc) : 'فارغة'}</span><span class="app-row-a">‹</span></a>`);
+            rows.push(`<a href="#/poems" class="app-row"><span class="app-badge">❖</span>
+                <span class="app-row-t"><small>الديوان</small><b>جميع القصائد</b></span>
+                <span class="app-row-c">${poemsCountLabel(poemsOnly().length)}</span><span class="app-row-a">‹</span></a>`);
+            el.innerHTML = '<div class="app-menu-list">' + rows.join('') + '</div>';
         }
         window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('is-app')) appNavSync(); }, { passive: true });
         window.addEventListener('hashchange', () => setTimeout(appNavSync, 150));
@@ -2009,14 +2247,18 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function renderHomeView(poemsPage = false) {
+        function renderHomeView(poemsPage = false, favs = false) {
             hideAllViews();
-            state.poemsPage = poemsPage;
+            state.poemsPage = poemsPage || favs;
+            state.favsPage = favs;
             const hv = document.getElementById('home-view');
             hv.classList.remove('hidden');
-            hv.classList.toggle('poems-mode', poemsPage);
+            hv.classList.toggle('poems-mode', poemsPage || favs);
+            hv.classList.toggle('favs-mode', favs);
+            document.getElementById('poems-heading').textContent = favs ? 'المفضلة' : 'القصائد';
             renderPoemsList();
             renderMawlidHome();
+            renderAppMenu();
         }
 
         function renderPoetProfile(poetId) {
@@ -2124,6 +2366,7 @@
             document.getElementById('reader-count').textContent = isM ? `يتضمن ${versesCountLabel(poem.verses.length)} منظومة` : `عدد الأبيات: ${poem.verses.length}`;
             
             updateNumberingButtonLabel();
+            updateFavButton();
             renderPoemVerses();
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(() => { if (state.currentPoem === poem) renderPoemVerses(); });
@@ -2545,6 +2788,7 @@
             const modes = ['every5', 'all', 'none'];
             const nextIdx = (modes.indexOf(state.numberingMode) + 1) % modes.length;
             state.numberingMode = modes[nextIdx];
+            try { localStorage.setItem('poemNumbering', state.numberingMode); } catch (e) {}
             updateNumberingButtonLabel();
             renderPoemVerses();
         }
